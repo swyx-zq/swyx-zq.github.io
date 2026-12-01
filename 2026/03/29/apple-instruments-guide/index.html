@@ -9,7 +9,7 @@
     <meta name="description" content="前言Instruments 是 Xcode 自带的强大性能分析工具，能够帮助开发者深入洞察 iOS&#x2F;macOS 应用的运行状态。本文将详细介绍五个核心工具：Time Profiler、Allocations、Leaks、Network、Energy Log，以及实战中的最佳实践。  1. Time Profiler - CPU 性能分析1.1 核心原理Time Profiler 通过周期">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Apple Instruments 完全指南：从入门到精通">
-<meta property="og:url" content="http://example.com/2026/03/29/apple-instruments-guide/index.html">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/index.html">
 <meta property="og:site_name" content="十月的博客">
 <meta property="og:description" content="前言Instruments 是 Xcode 自带的强大性能分析工具，能够帮助开发者深入洞察 iOS&#x2F;macOS 应用的运行状态。本文将详细介绍五个核心工具：Time Profiler、Allocations、Leaks、Network、Energy Log，以及实战中的最佳实践。  1. Time Profiler - CPU 性能分析1.1 核心原理Time Profiler 通过周期">
 <meta property="og:locale" content="zh_CN">
@@ -97,17 +97,17 @@
     <br/>
     <div id="share" style="display: none">
       <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/03/29/apple-instruments-guide/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/03/29/apple-instruments-guide/&text=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/03/29/apple-instruments-guide/&is_video=false&description=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=Apple Instruments 完全指南：从入门到精通&body=Check out this article: http://example.com/2026/03/29/apple-instruments-guide/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/03/29/apple-instruments-guide/&name=Apple Instruments 完全指南：从入门到精通&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/03/29/apple-instruments-guide/&t=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&text=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&is_video=false&description=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Apple Instruments 完全指南：从入门到精通&body=Check out this article: https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&name=Apple Instruments 完全指南：从入门到精通&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&t=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
 </ul>
 
     </div>
@@ -661,17 +661,17 @@
 
     <div id="share-footer" style="display: none">
       <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/03/29/apple-instruments-guide/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/03/29/apple-instruments-guide/&text=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/03/29/apple-instruments-guide/&is_video=false&description=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=Apple Instruments 完全指南：从入门到精通&body=Check out this article: http://example.com/2026/03/29/apple-instruments-guide/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/03/29/apple-instruments-guide/&name=Apple Instruments 完全指南：从入门到精通&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/03/29/apple-instruments-guide/&t=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&text=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&is_video=false&description=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Apple Instruments 完全指南：从入门到精通&body=Check out this article: https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&title=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&name=Apple Instruments 完全指南：从入门到精通&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/03/29/apple-instruments-guide/&t=Apple Instruments 完全指南：从入门到精通"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
 </ul>
 
     </div>

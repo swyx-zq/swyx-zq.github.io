@@ -9,7 +9,7 @@
     <meta name="description" content="Hermes 最初是作为一种高效的跨语言通信协议出现，近年来在分布式系统、微服务以及边缘计算中获得广泛关注。本文梳理 Hermes 的核心特性、最新生态以及应用场景，帮助技术人员快速上手并评估其在项目中的价值。 1️⃣ Hermes 的核心优势 零拷贝传输：通过共享内存和 RDMA，实现数据在不同语言运行时之间的零拷贝，显著降低网络延迟（亚毫秒级）。 语言无关：提供统一的 IDL（Interfac">
 <meta property="og:type" content="article">
 <meta property="og:title" content="Hermes：跨语言通信与高性能分布式系统的新纪元">
-<meta property="og:url" content="http://example.com/2026/04/17/2026-04-17-hermes-technology/index.html">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/index.html">
 <meta property="og:site_name" content="十月的博客">
 <meta property="og:description" content="Hermes 最初是作为一种高效的跨语言通信协议出现，近年来在分布式系统、微服务以及边缘计算中获得广泛关注。本文梳理 Hermes 的核心特性、最新生态以及应用场景，帮助技术人员快速上手并评估其在项目中的价值。 1️⃣ Hermes 的核心优势 零拷贝传输：通过共享内存和 RDMA，实现数据在不同语言运行时之间的零拷贝，显著降低网络延迟（亚毫秒级）。 语言无关：提供统一的 IDL（Interfac">
 <meta property="og:locale" content="zh_CN">
@@ -80,10 +80,10 @@
     <span id="actions">
       <ul>
         
-        <li><a class="icon" aria-label="上一篇" href="/2026/04/20/2026-04-20-hermes/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="上一篇" href="/2026/04/17/2026-04-17-ai-technology-trends/"><i class="fa-solid fa-chevron-left" aria-hidden="true" onmouseover="$('#i-prev').toggle();" onmouseout="$('#i-prev').toggle();"></i></a></li>
         
         
-        <li><a class="icon" aria-label="下一篇" href="/2026/04/17/2026-04-17-ai-technology-trends/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="下一篇" href="/2026/04/16/2026-04-16-ai-%E5%8A%A9%E6%89%8B%E7%9A%84%E6%9C%80%E6%96%B0%E7%AA%81%E7%A0%B4-%E5%A4%9A%E6%A8%A1%E6%80%81%E5%AF%B9%E8%AF%9D%E6%A8%A1%E5%9E%8B%E8%B6%85%E8%B6%8A%E5%8D%95%E6%A8%A1%E6%80%81%E7%93%B6%E9%A2%88/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
         
         <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
         <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
@@ -96,17 +96,17 @@
     <br/>
     <div id="share" style="display: none">
       <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/04/17/2026-04-17-hermes-technology/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&text=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&is_video=false&description=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=Hermes：跨语言通信与高性能分布式系统的新纪元&body=Check out this article: http://example.com/2026/04/17/2026-04-17-hermes-technology/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&name=Hermes：跨语言通信与高性能分布式系统的新纪元&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/04/17/2026-04-17-hermes-technology/&t=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&text=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&is_video=false&description=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Hermes：跨语言通信与高性能分布式系统的新纪元&body=Check out this article: https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&name=Hermes：跨语言通信与高性能分布式系统的新纪元&description="><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&t=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
 </ul>
 
     </div>
@@ -247,17 +247,17 @@
 
     <div id="share-footer" style="display: none">
       <ul>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=http://example.com/2026/04/17/2026-04-17-hermes-technology/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&text=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&is_video=false&description=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" href="mailto:?subject=Hermes：跨语言通信与高性能分布式系统的新纪元&body=Check out this article: http://example.com/2026/04/17/2026-04-17-hermes-technology/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=http://example.com/2026/04/17/2026-04-17-hermes-technology/&name=Hermes：跨语言通信与高性能分布式系统的新纪元&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
-  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=http://example.com/2026/04/17/2026-04-17-hermes-technology/&t=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&text=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&is_video=false&description=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=Hermes：跨语言通信与高性能分布式系统的新纪元&body=Check out this article: https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&title=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&name=Hermes：跨语言通信与高性能分布式系统的新纪元&description="><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/04/17/2026-04-17-hermes-technology/&t=Hermes：跨语言通信与高性能分布式系统的新纪元"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
 </ul>
 
     </div>
