@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="用 Python 标准库写出命令行资料助手，验证它能读取本地笔记并标明答案来源。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（一）：跑通本地资料助手">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="用 Python 标准库写出命令行资料助手，验证它能读取本地笔记并标明答案来源。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-03T06:24:00.000Z">
+<meta property="article:modified_time" content="2026-12-03T06:25:44.931Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（一）：跑通本地资料助手</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/03/2026-12-03-hexo-post-publishing-workflow/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&text=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&is_video=false&description=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手&body=Check out this article: https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&name=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手&description=&lt;p&gt;遇到一个刚接手的代码仓库，你可能先要知道「怎么跑测试」「怎么预览文档」。这个系列会把两条项目笔记做成一个命令行资料助手，逐步让它听懂自然语言、调用查询工具，并给出能回查的答案。&lt;/p&gt;
+&lt;p&gt;今天只做第一步：用固定主题键跑通「接收问题 → 查询笔记 → 输出答案和来源」。先把这条链路跑通，下一篇接入模型时，工具查询失败和模型选错工具就能分开排查。本篇无需 API Key，查询规则由 Python 处理。&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&t=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">1. 准备项目目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%86%99%E5%85%A5%E4%B8%A4%E6%9D%A1%E9%A1%B9%E7%9B%AE%E7%AC%94%E8%AE%B0"><span class="toc-number">2.</span> <span class="toc-text">2. 写入两条项目笔记</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%9E%E7%8E%B0%E6%9F%A5%E8%AF%A2%E5%B7%A5%E5%85%B7%E5%92%8C%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%85%A5%E5%8F%A3"><span class="toc-number">3.</span> <span class="toc-text">3. 实现查询工具和命令行入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%AA%8C%E8%AF%81%E8%83%BD%E6%9F%A5%E5%88%B0%E3%80%81%E8%83%BD%E6%9F%A5%E4%B8%8D%E5%88%B0%E3%80%81%E8%83%BD%E9%9A%8F%E8%B5%84%E6%96%99%E6%9B%B4%E6%96%B0"><span class="toc-number">4.</span> <span class="toc-text">4. 验证能查到、能查不到、能随资料更新</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（一）：跑通本地资料助手
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-03T06:24:00.000Z" class="dt-published" itemprop="datePublished">2026-12-03</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>遇到一个刚接手的代码仓库，你可能先要知道「怎么跑测试」「怎么预览文档」。这个系列会把两条项目笔记做成一个命令行资料助手，逐步让它听懂自然语言、调用查询工具，并给出能回查的答案。</p>
+<p>今天只做第一步：用固定主题键跑通「接收问题 → 查询笔记 → 输出答案和来源」。先把这条链路跑通，下一篇接入模型时，工具查询失败和模型选错工具就能分开排查。本篇无需 API Key，查询规则由 Python 处理。</p>
+<span id="more"></span>
+
+<h2 id="1-准备项目目录"><a href="#1-准备项目目录" class="headerlink" title="1. 准备项目目录"></a>1. 准备项目目录</h2><p>示例用 Python 3.11.16 验证，所用模块均来自标准库。以下命令适用于 macOS、Linux 和 Windows 的 WSL，使用支持 here-document 的终端，例如 Bash 或 Zsh。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line"><span class="built_in">mkdir</span> notes-agent</span><br><span class="line"><span class="built_in">cd</span> notes-agent</span><br></pre></td></tr></table></figure>
+
+<p>在两个样例文件里，<code>notes.json</code> 保存资料，<code>agent.py</code> 负责查询和显示结果。请在新的目录中运行后面的创建命令。</p>
+<h2 id="2-写入两条项目笔记"><a href="#2-写入两条项目笔记" class="headerlink" title="2. 写入两条项目笔记"></a>2. 写入两条项目笔记</h2><p>直接在终端执行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; notes.json &lt;&lt;<span class="string">&#x27;JSON&#x27;</span></span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;run-tests&quot;</span>: <span class="string">&quot;在示例项目根目录运行 python3 -m unittest discover -s tests。&quot;</span>,</span><br><span class="line">  <span class="string">&quot;preview&quot;</span>: <span class="string">&quot;在示例项目的 docs/ 目录运行 python3 -m http.server 8000，然后访问 http://localhost:8000/。&quot;</span></span><br><span class="line">&#125;</span><br><span class="line">JSON</span><br></pre></td></tr></table></figure>
+
+<p><code>run-tests</code> 和 <code>preview</code> 是今天用来查询的主题键。右侧的命令是样例笔记内容，供助手返回。这个练习只需运行后文的 <code>agent.py</code>，无需另外创建 <code>tests/</code> 或 <code>docs/</code>。</p>
+<h2 id="3-实现查询工具和命令行入口"><a href="#3-实现查询工具和命令行入口" class="headerlink" title="3. 实现查询工具和命令行入口"></a>3. 实现查询工具和命令行入口</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; agent.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import argparse</span><br><span class="line">import json</span><br><span class="line">from pathlib import Path</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">NOTES_PATH = Path(__file__).resolve().with_name(<span class="string">&quot;notes.json&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def lookup_note(topic: str) -&gt; str | None:</span><br><span class="line">    notes = json.loads(NOTES_PATH.read_text(encoding=<span class="string">&quot;utf-8&quot;</span>))</span><br><span class="line">    <span class="keyword">if</span> not isinstance(notes, dict):</span><br><span class="line">        raise ValueError(<span class="string">&quot;笔记文件顶层必须是 JSON 对象&quot;</span>)</span><br><span class="line"></span><br><span class="line">    answer = notes.get(topic)</span><br><span class="line">    <span class="keyword">if</span> topic <span class="keyword">in</span> notes and (not isinstance(answer, str) or not answer.strip()):</span><br><span class="line">        raise ValueError(f<span class="string">&quot;主题 &#123;topic&#125; 的笔记必须是非空字符串&quot;</span>)</span><br><span class="line">    <span class="built_in">return</span> answer</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def main() -&gt; None:</span><br><span class="line">    parser = argparse.ArgumentParser(description=<span class="string">&quot;按主题查询本地项目笔记&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;topic&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;笔记主题，例如 run-tests 或 preview&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line">    topic = args.topic.strip().lower()</span><br><span class="line"></span><br><span class="line">    try:</span><br><span class="line">        answer = lookup_note(topic)</span><br><span class="line">    except (OSError, ValueError) as exc:</span><br><span class="line">        parser.exit(1, f<span class="string">&quot;无法读取 &#123;NOTES_PATH.name&#125;：&#123;exc&#125;\n&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> answer is None:</span><br><span class="line">        parser.exit(2, f<span class="string">&quot;未找到主题：&#123;topic&#125;\n&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(answer)</span><br><span class="line">    <span class="built_in">print</span>(f<span class="string">&quot;来源：&#123;NOTES_PATH.name&#125;#&#123;topic&#125;&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br><span class="line">PY</span><br></pre></td></tr></table></figure>
+
+<p><code>lookup_note()</code> 负责取回原文，<code>main()</code> 负责处理参数和退出状态。路径跟着脚本走，所以从别的目录调用脚本时，也能找到与它放在一起的 <code>notes.json</code>。<code>notes.json#preview</code> 表示文件里的 <code>preview</code> 键，方便你直接定位原文。</p>
+<h2 id="4-验证能查到、能查不到、能随资料更新"><a href="#4-验证能查到、能查不到、能随资料更新" class="headerlink" title="4. 验证能查到、能查不到、能随资料更新"></a>4. 验证能查到、能查不到、能随资料更新</h2><p>先查测试方法：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 agent.py run-tests</span><br></pre></td></tr></table></figure>
+
+<p>预期输出：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">在示例项目根目录运行 python3 -m unittest discover -s tests。</span><br><span class="line">来源：notes.json#run-tests</span><br></pre></td></tr></table></figure>
+
+<p>再查一条没有记录的主题，紧接着查看退出状态：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 agent.py deploy</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;$?&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>预期看到 <code>未找到主题：deploy</code> 和退出状态 <code>2</code>。最后执行 <code>python3 agent.py preview</code>，把 <code>notes.json</code> 里的两个 <code>8000</code> 都改成 <code>8080</code>，再执行同一条命令。输出应改为 <code>8080</code>，来源仍是 <code>notes.json#preview</code>。这说明答案来自读取到的文件内容。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>提示找不到 <code>notes.json</code></strong>。确认该文件与 <code>agent.py</code> 同目录，并检查编辑器是否加了 <code>.txt</code> 后缀。</li>
+<li><strong>提示无法读取 JSON</strong>。运行 <code>python3 -m json.tool notes.json</code> 定位语法错误，检查双引号与末尾逗号。语法通过后，还要确认文件顶层是对象，主题对应的是非空字符串。</li>
+<li><strong>输入「怎么跑测试」也提示查不到</strong>。本篇按主题键查询。先用 <code>run-tests</code> 验证整条链路。</li>
+</ul>
+<p>下一篇会保留 <code>lookup_note()</code>，把它接成模型可以调用的工具，让「这个仓库怎么跑测试？」这样的自然语言问题也能查到同一条资料。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE%E7%9B%AE%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">1. 准备项目目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%86%99%E5%85%A5%E4%B8%A4%E6%9D%A1%E9%A1%B9%E7%9B%AE%E7%AC%94%E8%AE%B0"><span class="toc-number">2.</span> <span class="toc-text">2. 写入两条项目笔记</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%AE%9E%E7%8E%B0%E6%9F%A5%E8%AF%A2%E5%B7%A5%E5%85%B7%E5%92%8C%E5%91%BD%E4%BB%A4%E8%A1%8C%E5%85%A5%E5%8F%A3"><span class="toc-number">3.</span> <span class="toc-text">3. 实现查询工具和命令行入口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E9%AA%8C%E8%AF%81%E8%83%BD%E6%9F%A5%E5%88%B0%E3%80%81%E8%83%BD%E6%9F%A5%E4%B8%8D%E5%88%B0%E3%80%81%E8%83%BD%E9%9A%8F%E8%B5%84%E6%96%99%E6%9B%B4%E6%96%B0"><span class="toc-number">4.</span> <span class="toc-text">4. 验证能查到、能查不到、能随资料更新</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&text=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&is_video=false&description=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手&body=Check out this article: https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&title=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&name=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手&description=&lt;p&gt;遇到一个刚接手的代码仓库，你可能先要知道「怎么跑测试」「怎么预览文档」。这个系列会把两条项目笔记做成一个命令行资料助手，逐步让它听懂自然语言、调用查询工具，并给出能回查的答案。&lt;/p&gt;
+&lt;p&gt;今天只做第一步：用固定主题键跑通「接收问题 → 查询笔记 → 输出答案和来源」。先把这条链路跑通，下一篇接入模型时，工具查询失败和模型选错工具就能分开排查。本篇无需 API Key，查询规则由 Python 处理。&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/03/ai-agent-01-local-notes-cli/&t=从 0 到 1 落地 AI Agent（一）：跑通本地资料助手"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
