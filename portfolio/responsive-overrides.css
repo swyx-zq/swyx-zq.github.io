@@ -1,0 +1,30 @@
+/* Keep the skills ribbon inside the viewport and give it consistent side gutters. */
+.marquee-band {
+  width: min(1400px, calc(100% - 64px));
+  margin-inline: auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 760px) {
+  .marquee-band {
+    width: calc(100% - 36px);
+    margin-inline: auto;
+    padding: 13px 12px;
+    transform: none;
+  }
+
+  .marquee-track {
+    min-width: 0;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 11px;
+    font-size: clamp(10px, 2.7vw, 12px);
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  /* The second copy is only needed to keep the wide-screen ribbon flowing. */
+  .marquee-track > :nth-child(n + 11) {
+    display: none;
+  }
+}
