@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="用 Python unittest 固定模型响应，验证本地笔记助手的主题选择、终端来源行和未收录处理。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="用 Python unittest 固定模型响应，验证本地笔记助手的主题选择、终端来源行和未收录处理。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-05T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-05T12:58:18.401Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/04/ai-agent-02-model-tool-calling/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&text=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&is_video=false&description=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试&body=Check out this article: https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&name=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试&description=&lt;p&gt;&lt;a href=&#34;/2026/12/04/ai-agent-02-model-tool-calling/&#34;&gt;上一篇&lt;/a&gt;让模型调用 &lt;code&gt;lookup_note&lt;/code&gt; 查询本地资料。今天给同一个助手加四个离线回归用例，检查三件事：跑测试的问题有没有查到正确主题，预览答案有没有在终端打印来源，资料未收录时有没有及时结束查询。&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&t=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%A1%AE%E8%AE%A4%E9%A1%B9%E7%9B%AE%E6%96%87%E4%BB%B6"><span class="toc-number">1.</span> <span class="toc-text">1. 确认项目文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%96%B0%E5%BB%BA%E6%B5%8B%E8%AF%95%E6%96%87%E4%BB%B6"><span class="toc-number">2.</span> <span class="toc-text">2. 新建测试文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%B7%91%E7%BB%BF%E4%B8%80%E6%AC%A1%EF%BC%8C%E5%86%8D%E4%BA%B2%E6%89%8B%E5%88%B6%E9%80%A0%E4%B8%80%E6%AC%A1%E5%A4%B1%E8%B4%A5"><span class="toc-number">3.</span> <span class="toc-text">3. 跑绿一次，再亲手制造一次失败</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-05T13:00:00.000Z" class="dt-published" itemprop="datePublished">2026-12-05</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p><a href="/2026/12/04/ai-agent-02-model-tool-calling/">上一篇</a>让模型调用 <code>lookup_note</code> 查询本地资料。今天给同一个助手加四个离线回归用例，检查三件事：跑测试的问题有没有查到正确主题，预览答案有没有在终端打印来源，资料未收录时有没有及时结束查询。</p>
+<span id="more"></span>
+
+<p>我们沿用 <code>ask(question, respond)</code> 接口。真实运行时，<code>respond</code> 负责访问模型 API。测试时，它按顺序返回事先写好的响应，<code>ask()</code> 仍会解析工具参数、读取 JSON、把查到的原文交给第二轮并组装结果。这样每次跑的是同一组输入。模型对陌生问法的实际选择需要用真实模型单独验证。</p>
+<h2 id="1-确认项目文件"><a href="#1-确认项目文件" class="headerlink" title="1. 确认项目文件"></a>1. 确认项目文件</h2><p>打开前两篇里的 <code>notes-agent</code> 目录，确认其中有 <code>agent.py</code>、<code>ask.py</code> 和 <code>notes.json</code>。本节用 Python 3.11.16 验证，命令适用于 Bash 和 Zsh。测试只依赖 Python 标准库，无需安装包或设置 API Key。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line"><span class="built_in">ls</span> agent.py ask.py notes.json</span><br></pre></td></tr></table></figure>
+
+<p>测试会为每个用例创建一份临时笔记。即使你在上一篇把实际笔记的预览端口改成了 <code>8090</code>，测试也能使用自己的 <code>8765</code>，并在用例结束后清理临时目录。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/tempfile.html#tempfile.TemporaryDirectory">Python 临时文件文档</a></p>
+<h2 id="2-新建测试文件"><a href="#2-新建测试文件" class="headerlink" title="2. 新建测试文件"></a>2. 新建测试文件</h2><p>在同一目录创建 <code>test_ask.py</code>，保留前两篇的三个项目文件。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; test_ask.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import json</span><br><span class="line">import sys</span><br><span class="line">import unittest</span><br><span class="line">from contextlib import redirect_stdout</span><br><span class="line">from io import StringIO</span><br><span class="line">from pathlib import Path</span><br><span class="line">from tempfile import TemporaryDirectory</span><br><span class="line">from unittest.mock import Mock, patch</span><br><span class="line"></span><br><span class="line">import ask as cli</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">TEST_NOTE = <span class="string">&quot;在项目根目录运行 python3 -m unittest discover -s tests。&quot;</span></span><br><span class="line">PREVIEW_NOTE = <span class="string">&quot;在 docs/ 目录运行 python3 -m http.server 8765。&quot;</span></span><br><span class="line">NOT_FOUND = <span class="string">&quot;样例笔记没有记录这个问题。&quot;</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def tool_call(topic):</span><br><span class="line">    <span class="built_in">return</span> &#123;</span><br><span class="line">        <span class="string">&quot;id&quot;</span>: <span class="string">&quot;resp_test&quot;</span>,</span><br><span class="line">        <span class="string">&quot;output&quot;</span>: [&#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;function_call&quot;</span>,</span><br><span class="line">            <span class="string">&quot;name&quot;</span>: <span class="string">&quot;lookup_note&quot;</span>,</span><br><span class="line">            <span class="string">&quot;call_id&quot;</span>: <span class="string">&quot;call_test&quot;</span>,</span><br><span class="line">            <span class="string">&quot;arguments&quot;</span>: json.dumps(&#123;<span class="string">&quot;topic&quot;</span>: topic&#125;),</span><br><span class="line">        &#125;],</span><br><span class="line">    &#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def model_answer(text):</span><br><span class="line">    <span class="built_in">return</span> &#123;<span class="string">&quot;output&quot;</span>: [&#123;</span><br><span class="line">        <span class="string">&quot;type&quot;</span>: <span class="string">&quot;message&quot;</span>,</span><br><span class="line">        <span class="string">&quot;content&quot;</span>: [&#123;<span class="string">&quot;type&quot;</span>: <span class="string">&quot;output_text&quot;</span>, <span class="string">&quot;text&quot;</span>: text&#125;],</span><br><span class="line">    &#125;]&#125;</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">class AskTests(unittest.TestCase):</span><br><span class="line">    def setUp(self):</span><br><span class="line">        temp = TemporaryDirectory()</span><br><span class="line">        self.addCleanup(temp.cleanup)</span><br><span class="line">        self.notes_path = Path(temp.name) / <span class="string">&quot;notes.json&quot;</span></span><br><span class="line">        self.notes_path.write_text(</span><br><span class="line">            json.dumps(</span><br><span class="line">                &#123;<span class="string">&quot;run-tests&quot;</span>: TEST_NOTE, <span class="string">&quot;preview&quot;</span>: PREVIEW_NOTE&#125;,</span><br><span class="line">                ensure_ascii=False,</span><br><span class="line">            ),</span><br><span class="line">            encoding=<span class="string">&quot;utf-8&quot;</span>,</span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">        <span class="comment"># lookup_note() 在 agent 模块中读取路径，ask 模块用路径生成来源。</span></span><br><span class="line">        self.enterContext(patch(<span class="string">&quot;agent.NOTES_PATH&quot;</span>, self.notes_path))</span><br><span class="line">        self.enterContext(patch(<span class="string">&quot;ask.NOTES_PATH&quot;</span>, self.notes_path))</span><br><span class="line"></span><br><span class="line">    def test_routes_test_question_and_passes_note(self):</span><br><span class="line">        question = <span class="string">&quot;这个仓库怎么跑测试？&quot;</span></span><br><span class="line">        respond = Mock(side_effect=[</span><br><span class="line">            tool_call(<span class="string">&quot;run-tests&quot;</span>),</span><br><span class="line">            model_answer(TEST_NOTE),</span><br><span class="line">        ])</span><br><span class="line"></span><br><span class="line">        answer, <span class="built_in">source</span> = cli.ask(question, respond)</span><br><span class="line"></span><br><span class="line">        self.assertEqual(<span class="built_in">source</span>, <span class="string">&quot;notes.json#run-tests&quot;</span>)</span><br><span class="line">        self.assertEqual(answer, TEST_NOTE)</span><br><span class="line">        self.assertEqual(respond.call_count, 2)</span><br><span class="line">        first, second = (call.args[0] <span class="keyword">for</span> call <span class="keyword">in</span> respond.call_args_list)</span><br><span class="line">        self.assertEqual(first[<span class="string">&quot;input&quot;</span>], question)</span><br><span class="line">        self.assertEqual(first[<span class="string">&quot;tool_choice&quot;</span>][<span class="string">&quot;name&quot;</span>], <span class="string">&quot;lookup_note&quot;</span>)</span><br><span class="line">        self.assertEqual(second[<span class="string">&quot;previous_response_id&quot;</span>], <span class="string">&quot;resp_test&quot;</span>)</span><br><span class="line">        result, = second[<span class="string">&quot;input&quot;</span>]</span><br><span class="line">        self.assertEqual(result[<span class="string">&quot;type&quot;</span>], <span class="string">&quot;function_call_output&quot;</span>)</span><br><span class="line">        self.assertEqual(result[<span class="string">&quot;call_id&quot;</span>], <span class="string">&quot;call_test&quot;</span>)</span><br><span class="line">        self.assertEqual(json.loads(result[<span class="string">&quot;output&quot;</span>]), &#123;<span class="string">&quot;note&quot;</span>: TEST_NOTE&#125;)</span><br><span class="line"></span><br><span class="line">    def test_preview_prints_source(self):</span><br><span class="line">        stdout = StringIO()</span><br><span class="line">        with (</span><br><span class="line">            patch.object(sys, <span class="string">&quot;argv&quot;</span>, [<span class="string">&quot;ask.py&quot;</span>, <span class="string">&quot;文档站怎么本地预览？&quot;</span>]),</span><br><span class="line">            patch.dict(<span class="string">&quot;os.environ&quot;</span>, &#123;<span class="string">&quot;OPENAI_API_KEY&quot;</span>: <span class="string">&quot;test-only&quot;</span>&#125;),</span><br><span class="line">            patch.object(cli, <span class="string">&quot;request_response&quot;</span>, side_effect=[</span><br><span class="line">                tool_call(<span class="string">&quot;preview&quot;</span>),</span><br><span class="line">                model_answer(PREVIEW_NOTE),</span><br><span class="line">            ]),</span><br><span class="line">            redirect_stdout(stdout),</span><br><span class="line">        ):</span><br><span class="line">            cli.main()</span><br><span class="line"></span><br><span class="line">        self.assertEqual(</span><br><span class="line">            stdout.getvalue().splitlines(),</span><br><span class="line">            [PREVIEW_NOTE, <span class="string">&quot;来源：notes.json#preview&quot;</span>],</span><br><span class="line">        )</span><br><span class="line"></span><br><span class="line">    def test_unknown_skips_answer_call(self):</span><br><span class="line">        respond = Mock(return_value=tool_call(<span class="string">&quot;unknown&quot;</span>))</span><br><span class="line"></span><br><span class="line">        result = cli.ask(<span class="string">&quot;怎么发布到生产环境？&quot;</span>, respond)</span><br><span class="line"></span><br><span class="line">        self.assertEqual(result, (NOT_FOUND, None))</span><br><span class="line">        self.assertEqual(respond.call_count, 1)</span><br><span class="line"></span><br><span class="line">    def test_missing_record_skips_answer_call(self):</span><br><span class="line">        self.notes_path.write_text(<span class="string">&quot;&#123;&#125;&quot;</span>, encoding=<span class="string">&quot;utf-8&quot;</span>)</span><br><span class="line">        respond = Mock(return_value=tool_call(<span class="string">&quot;preview&quot;</span>))</span><br><span class="line"></span><br><span class="line">        result = cli.ask(<span class="string">&quot;文档站怎么本地预览？&quot;</span>, respond)</span><br><span class="line"></span><br><span class="line">        self.assertEqual(result, (NOT_FOUND, None))</span><br><span class="line">        self.assertEqual(respond.call_count, 1)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    unittest.main()</span><br><span class="line">PY</span><br></pre></td></tr></table></figure>
+
+<p>第一组断言核对来源和真正发给模型的笔记，能发现程序查错键或把原文发错的情况。预览用例直接执行命令行入口的 <code>main()</code> 并捕获标准输出，可以发现「内部返回了来源，终端却漏印」的问题。最后两个用例分别模拟模型选择 <code>unknown</code> 和模型选对了主题但文件里缺少该键。它们都要求给出未收录提示、返回空来源，并且只请求第一轮。</p>
+<p><code>Mock(side_effect=[…])</code> 每调用一次就取列表里的下一项。<code>patch()</code> 在用例期间临时替换代码读取的路径或调用的函数。这里需要同时替换两个模块的 <code>NOTES_PATH</code>，因为 <code>agent.py</code> 读取文件，<code>ask.py</code> 导入了路径并用它拼来源。用例结束后，<code>addCleanup()</code> 和 <code>enterContext()</code> 会负责恢复设置并删除临时文件。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/unittest.mock.html#where-to-patch">Python Mock 文档</a> · <a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/unittest.html#unittest.TestCase.enterContext">Python unittest 文档</a></p>
+<h2 id="3-跑绿一次，再亲手制造一次失败"><a href="#3-跑绿一次，再亲手制造一次失败" class="headerlink" title="3. 跑绿一次，再亲手制造一次失败"></a>3. 跑绿一次，再亲手制造一次失败</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 -m unittest -v test_ask</span><br></pre></td></tr></table></figure>
+
+<p>预期看到四个用例各显示 <code>ok</code>，最后输出 <code>Ran 4 tests</code> 和 <code>OK</code>。</p>
+<p>接着在第一个用例 <code>test_routes_test_question_and_passes_note</code> 里，把 <code>tool_call(&quot;run-tests&quot;)</code> 暂时改成 <code>tool_call(&quot;preview&quot;)</code>。单独运行这个用例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 -m unittest -v test_ask.AskTests.test_routes_test_question_and_passes_note</span><br></pre></td></tr></table></figure>
+
+<p>预期显示 <code>FAIL</code>，并指出实际来源 <code>notes.json#preview</code> 与预期来源 <code>notes.json#run-tests</code> 不同。改回 <code>run-tests</code>，再运行全部用例，确认恢复到四项通过。这个练习能看到断言怎样发现一次选错主题，也能验证测试命令确实运行了目标用例。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>报 <code>No module named &#39;test_ask&#39;</code>。</strong> 先进入包含 <code>test_ask.py</code> 的 <code>notes-agent</code> 目录，再运行测试命令。检查文件名是否带了额外后缀。</li>
+<li><strong>报 <code>AttributeError: ... enterContext</code>。</strong> 检查 <code>python3 --version</code>。<code>TestCase.enterContext()</code> 从 Python 3.11 起提供，本篇使用 Python 3.11。</li>
+<li><strong>实际端口是 <code>8090</code>，测试却检查 <code>8765</code>。</strong> 测试读取自己写入的临时笔记。要验证你的实际环境，可以用上一篇的方式运行 <code>ask.py</code> 并核对本地笔记中的端口。</li>
+<li><strong>离线用例全通过，真实查询仍选错主题。</strong> 先用同一句问题运行真实的 <code>ask.py</code>，对照输出来源和笔记。离线用例验证的是程序如何处理给定响应。模型对同一句或不同问法的选择可能变化。</li>
+</ul>
+<p>下一篇会沿用这组用例，为网络超时、API 返回错误和模型响应异常补上可读的终端提示，并用固定输入复现失败路径。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E7%A1%AE%E8%AE%A4%E9%A1%B9%E7%9B%AE%E6%96%87%E4%BB%B6"><span class="toc-number">1.</span> <span class="toc-text">1. 确认项目文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%96%B0%E5%BB%BA%E6%B5%8B%E8%AF%95%E6%96%87%E4%BB%B6"><span class="toc-number">2.</span> <span class="toc-text">2. 新建测试文件</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%B7%91%E7%BB%BF%E4%B8%80%E6%AC%A1%EF%BC%8C%E5%86%8D%E4%BA%B2%E6%89%8B%E5%88%B6%E9%80%A0%E4%B8%80%E6%AC%A1%E5%A4%B1%E8%B4%A5"><span class="toc-number">3.</span> <span class="toc-text">3. 跑绿一次，再亲手制造一次失败</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&text=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&is_video=false&description=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试&body=Check out this article: https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&title=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&name=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试&description=&lt;p&gt;&lt;a href=&#34;/2026/12/04/ai-agent-02-model-tool-calling/&#34;&gt;上一篇&lt;/a&gt;让模型调用 &lt;code&gt;lookup_note&lt;/code&gt; 查询本地资料。今天给同一个助手加四个离线回归用例，检查三件事：跑测试的问题有没有查到正确主题，预览答案有没有在终端打印来源，资料未收录时有没有及时结束查询。&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/05/ai-agent-03-regression-tests/&t=从 0 到 1 落地 AI Agent（三）：给资料助手加离线回归测试"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
