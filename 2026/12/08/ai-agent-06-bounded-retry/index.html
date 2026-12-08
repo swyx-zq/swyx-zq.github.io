@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="为资料助手增加可选的 HTTP 503 重试，用离线测试核对等待、尝试次数和查询阶段。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="为资料助手增加可选的 HTTP 503 重试，用离线测试核对等待、尝试次数和查询阶段。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-08T13:05:00.000Z">
+<meta property="article:modified_time" content="2026-12-08T13:09:01.661Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/07/ai-agent-05-debug-trace/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&text=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&is_video=false&description=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试&body=Check out this article: https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&name=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试&description=&lt;p&gt;&lt;a href=&#34;/2026/12/07/ai-agent-05-debug-trace/&#34;&gt;上一篇&lt;/a&gt;给资料助手加了阶段日志。今天让它处理一种具体情形：服务暂时不可用，返回 HTTP 503。你会加一个 &lt;code&gt;--retry-503&lt;/code&gt; 开关，开启后等待 1 秒，只把当前这一轮 API 请求重新发一次。第二轮失败时，第一轮的主题选择和本地笔记查询不用重做。&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&t=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%85%88%E8%B7%91%E9%80%9A%E4%B8%8A%E4%B8%80%E8%8A%82"><span class="toc-number">1.</span> <span class="toc-text">1. 先跑通上一节</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8A%8A%E9%87%8D%E8%AF%95%E6%94%BE%E5%9C%A8%E5%8F%91-HTTP-%E8%AF%B7%E6%B1%82%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="toc-number">2.</span> <span class="toc-text">2. 把重试放在发 HTTP 请求的位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%8A%8A%E5%BC%80%E5%85%B3%E6%8E%A5%E5%88%B0%E5%91%BD%E4%BB%A4%E8%A1%8C"><span class="toc-number">3.</span> <span class="toc-text">3. 把开关接到命令行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%A6%BB%E7%BA%BF%E5%A4%8D%E7%8E%B0-503"><span class="toc-number">4.</span> <span class="toc-text">4. 离线复现 503</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-08T13:05:00.000Z" class="dt-published" itemprop="datePublished">2026-12-08</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p><a href="/2026/12/07/ai-agent-05-debug-trace/">上一篇</a>给资料助手加了阶段日志。今天让它处理一种具体情形：服务暂时不可用，返回 HTTP 503。你会加一个 <code>--retry-503</code> 开关，开启后等待 1 秒，只把当前这一轮 API 请求重新发一次。第二轮失败时，第一轮的主题选择和本地笔记查询不用重做。</p>
+<span id="more"></span>
+
+<h2 id="1-先跑通上一节"><a href="#1-先跑通上一节" class="headerlink" title="1. 先跑通上一节"></a>1. 先跑通上一节</h2><p>进入 <code>notes-agent</code> 目录，确认已完成第五篇。下面的示例用 Python 3.11.16、Bash 和标准库验证。测试用替身模拟 HTTP 并拦截等待，无需 API Key。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line">python3 -m unittest -v test_ask test_ask_errors test_ask_debug</span><br></pre></td></tr></table></figure>
+
+<p>预期看到 <code>Ran 15 tests</code> 和 <code>OK</code>。</p>
+<h2 id="2-把重试放在发-HTTP-请求的位置"><a href="#2-把重试放在发-HTTP-请求的位置" class="headerlink" title="2. 把重试放在发 HTTP 请求的位置"></a>2. 把重试放在发 HTTP 请求的位置</h2><p>HTTP 503 表示服务暂时无法处理请求。本篇只处理其中一种情况：你主动打开开关，且服务器没有给出 <code>Retry-After</code> 响应头。如果服务端给了等待指示，程序直接显示 503，由你决定何时重新查询。HTTP 401、429、连接超时和响应解析失败仍沿用原来的错误提示。<a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9110.html#name-503-service-unavailable">HTTP 503 和 Retry-After 的语义</a></p>
+<p>本项目的工具只读取本地资料，但模型请求是 POST。重新发送可能产生一条额外的模型响应和费用，所以默认关闭，确认接受这个取舍后再启用。处理付款、发消息或写入数据时，需要服务端提供幂等或去重机制，不能直接套用这段重试。<a target="_blank" rel="noopener" href="https://www.rfc-editor.org/rfc/rfc9110.html#section-9.2.2">RFC 9110 的幂等与重试说明</a></p>
+<p>在 <code>ask.py</code> 的导入区加上：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">import</span> time</span><br></pre></td></tr></table></figure>
+
+<p>用下面这段替换原来的 <code>request_response()</code>。下一段 <code>def response_output(response):</code> 及后面的查询逻辑保留。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">open_response</span>(<span class="params">request, *, retry_503, debug</span>):</span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        <span class="keyword">return</span> urlopen(request, timeout=<span class="number">60</span>)</span><br><span class="line">    <span class="keyword">except</span> HTTPError <span class="keyword">as</span> exc:</span><br><span class="line">        has_retry_after = exc.headers <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span> <span class="keyword">and</span> <span class="string">&quot;Retry-After&quot;</span> <span class="keyword">in</span> exc.headers</span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">not</span> retry_503 <span class="keyword">or</span> exc.code != <span class="number">503</span> <span class="keyword">or</span> has_retry_after:</span><br><span class="line">            <span class="keyword">raise</span></span><br><span class="line">        exc.close()</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> debug:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">&quot;[诊断] retry HTTP 503 attempt=2/2 wait=1s&quot;</span>, file=sys.stderr)</span><br><span class="line">    time.sleep(<span class="number">1</span>)</span><br><span class="line">    <span class="keyword">return</span> urlopen(request, timeout=<span class="number">60</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">def</span> <span class="title function_">request_response</span>(<span class="params">api_key, payload, *, retry_503=<span class="literal">False</span>, debug=<span class="literal">False</span></span>):</span><br><span class="line">    request = Request(</span><br><span class="line">        <span class="string">&quot;https://api.openai.com/v1/responses&quot;</span>,</span><br><span class="line">        data=json.dumps(&#123;<span class="string">&quot;model&quot;</span>: MODEL, **payload&#125;).encode(<span class="string">&quot;utf-8&quot;</span>),</span><br><span class="line">        headers=&#123;</span><br><span class="line">            <span class="string">&quot;Authorization&quot;</span>: <span class="string">f&quot;Bearer <span class="subst">&#123;api_key&#125;</span>&quot;</span>,</span><br><span class="line">            <span class="string">&quot;Content-Type&quot;</span>: <span class="string">&quot;application/json&quot;</span>,</span><br><span class="line">        &#125;,</span><br><span class="line">        method=<span class="string">&quot;POST&quot;</span>,</span><br><span class="line">    )</span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        <span class="keyword">with</span> open_response(request, retry_503=retry_503, debug=debug) <span class="keyword">as</span> response:</span><br><span class="line">            result = json.load(response)</span><br><span class="line">    <span class="keyword">except</span> HTTPError <span class="keyword">as</span> exc:</span><br><span class="line">        status = exc.code</span><br><span class="line">        exc.close()</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">f&quot;API 返回 HTTP <span class="subst">&#123;status&#125;</span>，请按状态码排查。&quot;</span>) <span class="keyword">from</span> exc</span><br><span class="line">    <span class="keyword">except</span> TimeoutError <span class="keyword">as</span> exc:</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">&quot;API 请求超时，检查网络后再试。&quot;</span>) <span class="keyword">from</span> exc</span><br><span class="line">    <span class="keyword">except</span> URLError <span class="keyword">as</span> exc:</span><br><span class="line">        <span class="keyword">if</span> <span class="built_in">isinstance</span>(exc.reason, TimeoutError):</span><br><span class="line">            <span class="keyword">raise</span> QueryError(<span class="string">&quot;API 请求超时，检查网络后再试。&quot;</span>) <span class="keyword">from</span> exc</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">&quot;无法连接 API，请检查网络或代理配置。&quot;</span>) <span class="keyword">from</span> exc</span><br><span class="line">    <span class="keyword">except</span> (OSError, HTTPException) <span class="keyword">as</span> exc:</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">&quot;API 连接中断，请检查网络后再试。&quot;</span>) <span class="keyword">from</span> exc</span><br><span class="line">    <span class="keyword">except</span> (json.JSONDecodeError, UnicodeDecodeError) <span class="keyword">as</span> exc:</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">&quot;API 返回的内容无法解析为 JSON。&quot;</span>) <span class="keyword">from</span> exc</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> <span class="built_in">isinstance</span>(result, <span class="built_in">dict</span>):</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">&quot;API 响应必须是 JSON 对象。&quot;</span>)</span><br><span class="line">    <span class="keyword">if</span> result.get(<span class="string">&quot;status&quot;</span>) != <span class="string">&quot;completed&quot;</span>:</span><br><span class="line">        <span class="keyword">raise</span> QueryError(<span class="string">&quot;API 响应未完成，请稍后再试。&quot;</span>)</span><br><span class="line">    <span class="keyword">return</span> result</span><br></pre></td></tr></table></figure>
+
+<p>两次 <code>urlopen()</code> 使用同一个请求。第二次如果仍然报错，会直接交给 <code>request_response()</code> 处理。每轮最多发送两次 HTTP 请求，新增等待最多 1 秒。每次连接仍使用上一节的超时参数，整次查询的总耗时可能超过 1 秒。</p>
+<h2 id="3-把开关接到命令行"><a href="#3-把开关接到命令行" class="headerlink" title="3. 把开关接到命令行"></a>3. 把开关接到命令行</h2><p>替换 <code>ask.py</code> 末尾的 <code>main()</code> 和启动代码：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">main</span>():</span><br><span class="line">    parser = argparse.ArgumentParser(description=<span class="string">&quot;用自然语言查询项目笔记&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;question&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;例如：这个仓库怎么跑测试？&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--debug&quot;</span>, action=<span class="string">&quot;store_true&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;在标准错误输出查询阶段&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--retry-503&quot;</span>, action=<span class="string">&quot;store_true&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;遇到可重试的 HTTP 503 时重发一次&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line">    api_key = os.environ.get(<span class="string">&quot;OPENAI_API_KEY&quot;</span>, <span class="string">&quot;&quot;</span>).strip()</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> api_key:</span><br><span class="line">        parser.error(<span class="string">&quot;请先在当前终端设置 OPENAI_API_KEY&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">respond</span>(<span class="params">payload</span>):</span><br><span class="line">        <span class="keyword">return</span> request_response(api_key, payload, retry_503=args.retry_503, debug=args.debug)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        answer, source = ask(args.question, respond, debug=args.debug)</span><br><span class="line">    <span class="keyword">except</span> QueryError <span class="keyword">as</span> exc:</span><br><span class="line">        parser.exit(<span class="number">1</span>, <span class="string">f&quot;查询失败：<span class="subst">&#123;exc&#125;</span>\n&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(answer)</span><br><span class="line">    <span class="keyword">if</span> source:</span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;来源：<span class="subst">&#123;source&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure>
+
+<p>用 <code>python3 ask.py --help</code> 确认两个开关都能看到。<code>--debug</code> 显示诊断，<code>--retry-503</code> 才开启重试。两者都打开时，看到 <code>compose_answer</code> 后紧接重试日志，就知道是第二轮重新发送，日志里只有状态码、尝试序号和等待时间。</p>
+<h2 id="4-离线复现-503"><a href="#4-离线复现-503" class="headerlink" title="4. 离线复现 503"></a>4. 离线复现 503</h2><p>创建 <code>test_ask_retry.py</code>。最后一个用例从 CLI 跑完整查询，模拟第一轮成功，第二轮第一次收到 503，重发后拿到回答。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; test_ask_retry.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import sys</span><br><span class="line">import unittest</span><br><span class="line">from contextlib import redirect_stderr, redirect_stdout</span><br><span class="line">from http.client import HTTPMessage</span><br><span class="line">from io import StringIO</span><br><span class="line">from pathlib import Path</span><br><span class="line">from tempfile import TemporaryDirectory</span><br><span class="line">from unittest.mock import patch</span><br><span class="line">from urllib.error import HTTPError</span><br><span class="line"></span><br><span class="line">import ask as cli</span><br><span class="line">from test_ask import tool_call</span><br><span class="line">from test_ask_errors import api_result</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">URL = <span class="string">&quot;https://api.openai.com/v1/responses&quot;</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def http_error(code, headers=None):</span><br><span class="line">    <span class="built_in">return</span> HTTPError(URL, code, <span class="string">&quot;simulated error&quot;</span>, headers, None)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">class AskRetryTests(unittest.TestCase):</span><br><span class="line">    def test_retries_one_503_and_returns_response(self):</span><br><span class="line">        result = &#123;<span class="string">&quot;output&quot;</span>: []&#125;</span><br><span class="line">        with (</span><br><span class="line">            patch.object(cli, <span class="string">&quot;urlopen&quot;</span>, side_effect=[http_error(503), api_result(result)]) as send,</span><br><span class="line">            patch.object(cli.time, <span class="string">&quot;sleep&quot;</span>) as <span class="built_in">sleep</span>,</span><br><span class="line">        ):</span><br><span class="line">            response = cli.request_response(<span class="string">&quot;test-only&quot;</span>, &#123;<span class="string">&quot;input&quot;</span>: <span class="string">&quot;预览&quot;</span>&#125;, retry_503=True)</span><br><span class="line">        self.assertEqual(response, &#123;<span class="string">&quot;status&quot;</span>: <span class="string">&quot;completed&quot;</span>, **result&#125;)</span><br><span class="line">        self.assertEqual(send.call_count, 2)</span><br><span class="line">        sleep.assert_called_once_with(1)</span><br><span class="line"></span><br><span class="line">    def test_two_503s_stop_at_two_attempts(self):</span><br><span class="line">        with (</span><br><span class="line">            patch.object(cli, <span class="string">&quot;urlopen&quot;</span>, side_effect=[http_error(503), http_error(503)]) as send,</span><br><span class="line">            patch.object(cli.time, <span class="string">&quot;sleep&quot;</span>) as <span class="built_in">sleep</span>,</span><br><span class="line">            self.assertRaisesRegex(cli.QueryError, <span class="string">&quot;HTTP 503&quot;</span>),</span><br><span class="line">        ):</span><br><span class="line">            cli.request_response(<span class="string">&quot;test-only&quot;</span>, &#123;<span class="string">&quot;input&quot;</span>: <span class="string">&quot;预览&quot;</span>&#125;, retry_503=True)</span><br><span class="line">        self.assertEqual(send.call_count, 2)</span><br><span class="line">        sleep.assert_called_once_with(1)</span><br><span class="line"></span><br><span class="line">    def test_ineligible_errors_use_one_attempt(self):</span><br><span class="line">        headers = HTTPMessage()</span><br><span class="line">        headers[<span class="string">&quot;retry-after&quot;</span>] = <span class="string">&quot;30&quot;</span></span><br><span class="line">        cases = [</span><br><span class="line">            (503, False, None),</span><br><span class="line">            (503, True, headers),</span><br><span class="line">            (401, True, None),</span><br><span class="line">            (429, True, None),</span><br><span class="line">        ]</span><br><span class="line">        <span class="keyword">for</span> code, enabled, reply_headers <span class="keyword">in</span> cases:</span><br><span class="line">            with (</span><br><span class="line">                self.subTest(code=code, retry_503=enabled),</span><br><span class="line">                patch.object(cli, <span class="string">&quot;urlopen&quot;</span>, side_effect=http_error(code, reply_headers)) as send,</span><br><span class="line">                patch.object(cli.time, <span class="string">&quot;sleep&quot;</span>) as <span class="built_in">sleep</span>,</span><br><span class="line">            ):</span><br><span class="line">                with self.assertRaisesRegex(cli.QueryError, f<span class="string">&quot;HTTP &#123;code&#125;&quot;</span>):</span><br><span class="line">                    cli.request_response(<span class="string">&quot;test-only&quot;</span>, &#123;<span class="string">&quot;input&quot;</span>: <span class="string">&quot;预览&quot;</span>&#125;, retry_503=enabled)</span><br><span class="line">                send.assert_called_once()</span><br><span class="line">                sleep.assert_not_called()</span><br><span class="line"></span><br><span class="line">    def test_cli_retries_only_the_second_request(self):</span><br><span class="line">        answer = <span class="string">&quot;在 docs 目录运行 python3 -m http.server 8000。&quot;</span></span><br><span class="line">        first = api_result(tool_call(<span class="string">&quot;preview&quot;</span>))</span><br><span class="line">        second = api_result(&#123;<span class="string">&quot;output&quot;</span>: [&#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;message&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [&#123;<span class="string">&quot;type&quot;</span>: <span class="string">&quot;output_text&quot;</span>, <span class="string">&quot;text&quot;</span>: answer&#125;],</span><br><span class="line">        &#125;]&#125;)</span><br><span class="line">        responses = [first, http_error(503), second]</span><br><span class="line">        stdout, stderr = StringIO(), StringIO()</span><br><span class="line">        args = [<span class="string">&quot;ask.py&quot;</span>, <span class="string">&quot;--retry-503&quot;</span>, <span class="string">&quot;--debug&quot;</span>, <span class="string">&quot;文档站怎么本地预览？&quot;</span>]</span><br><span class="line">        with TemporaryDirectory() as directory:</span><br><span class="line">            notes = Path(directory) / <span class="string">&quot;notes.json&quot;</span></span><br><span class="line">            notes.write_text(<span class="string">&#x27;&#123;&quot;preview&quot;: &quot;运行 python3 -m http.server 8000&quot;&#125;&#x27;</span>, encoding=<span class="string">&quot;utf-8&quot;</span>)</span><br><span class="line">            with (</span><br><span class="line">                patch.object(sys, <span class="string">&quot;argv&quot;</span>, args),</span><br><span class="line">                patch.dict(<span class="string">&quot;os.environ&quot;</span>, &#123;<span class="string">&quot;OPENAI_API_KEY&quot;</span>: <span class="string">&quot;test-only&quot;</span>&#125;),</span><br><span class="line">                patch.object(cli, <span class="string">&quot;urlopen&quot;</span>, side_effect=responses) as send,</span><br><span class="line">                patch.object(cli.time, <span class="string">&quot;sleep&quot;</span>) as <span class="built_in">sleep</span>,</span><br><span class="line">                patch(<span class="string">&quot;agent.NOTES_PATH&quot;</span>, notes),</span><br><span class="line">                redirect_stdout(stdout),</span><br><span class="line">                redirect_stderr(stderr),</span><br><span class="line">            ):</span><br><span class="line">                cli.main()</span><br><span class="line"></span><br><span class="line">        sent = [entry.args[0].data <span class="keyword">for</span> entry <span class="keyword">in</span> send.call_args_list]</span><br><span class="line">        self.assertEqual(len(sent), 3)</span><br><span class="line">        self.assertNotEqual(sent[0], sent[1])</span><br><span class="line">        self.assertEqual(sent[1], sent[2])</span><br><span class="line">        sleep.assert_called_once_with(1)</span><br><span class="line">        self.assertEqual(stdout.getvalue(), f<span class="string">&quot;&#123;answer&#125;\n来源：notes.json#preview\n&quot;</span>)</span><br><span class="line">        self.assertEqual(stderr.getvalue().splitlines(), [</span><br><span class="line">            <span class="string">&quot;[诊断] select_topic&quot;</span>,</span><br><span class="line">            <span class="string">&quot;[诊断] lookup_note&quot;</span>,</span><br><span class="line">            <span class="string">&quot;[诊断] compose_answer&quot;</span>,</span><br><span class="line">            <span class="string">&quot;[诊断] retry HTTP 503 attempt=2/2 wait=1s&quot;</span>,</span><br><span class="line">        ])</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    unittest.main()</span><br><span class="line">PY</span><br><span class="line"></span><br><span class="line">python3 -m unittest -v test_ask test_ask_errors test_ask_debug test_ask_retry</span><br></pre></td></tr></table></figure>
+
+<p>预期看到 <code>Ran 19 tests</code> 和 <code>OK</code>。最后一个用例会比较第二轮两次发送的请求体，并检查答案、来源和日志。前三个用例检查重试成功、两次失败后停止，以及哪些响应只能尝试一次。</p>
+<p>今天做一次边界练习。把 <code>test_two_503s_stop_at_two_attempts</code> 的断言 <code>self.assertEqual(send.call_count, 2)</code> 暂时改成期望 <code>3</code>，运行：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 test_ask_retry.py -v AskRetryTests.test_two_503s_stop_at_two_attempts</span><br></pre></td></tr></table></figure>
+
+<p>预期看到 <code>2 != 3</code>，确认第二次 503 之后没有第三次发送。恢复断言，重新跑齐 19 项。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>开了重试，还是只发一次。</strong> 用 <code>--debug</code> 看日志。只有 HTTP 503 且没有 <code>Retry-After</code> 时才会重发。遇到 429 时，先查看 API 项目的用量和速率限制。</li>
+<li><strong>测试里为什么没等一秒？</strong> <code>patch.object(cli.time, &quot;sleep&quot;)</code> 记录了等待参数，测试能验证调用了一次 <code>sleep(1)</code>，不用实际等待。</li>
+<li><strong>怎么试真实查询？</strong> 若已在当前终端设置 API Key，可运行下方命令。本文验证的是离线模拟。正常查询可能一次成功，你可能只看到阶段日志。</li>
+</ul>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 ask.py --debug --retry-503 <span class="string">&#x27;文档站怎么本地预览？&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>下一篇把可查询的主题移到资料文件中，让读者新增一条笔记后，模型工具也能识别新主题。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%85%88%E8%B7%91%E9%80%9A%E4%B8%8A%E4%B8%80%E8%8A%82"><span class="toc-number">1.</span> <span class="toc-text">1. 先跑通上一节</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8A%8A%E9%87%8D%E8%AF%95%E6%94%BE%E5%9C%A8%E5%8F%91-HTTP-%E8%AF%B7%E6%B1%82%E7%9A%84%E4%BD%8D%E7%BD%AE"><span class="toc-number">2.</span> <span class="toc-text">2. 把重试放在发 HTTP 请求的位置</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%8A%8A%E5%BC%80%E5%85%B3%E6%8E%A5%E5%88%B0%E5%91%BD%E4%BB%A4%E8%A1%8C"><span class="toc-number">3.</span> <span class="toc-text">3. 把开关接到命令行</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%A6%BB%E7%BA%BF%E5%A4%8D%E7%8E%B0-503"><span class="toc-number">4.</span> <span class="toc-text">4. 离线复现 503</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&text=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&is_video=false&description=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试&body=Check out this article: https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&title=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&name=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试&description=&lt;p&gt;&lt;a href=&#34;/2026/12/07/ai-agent-05-debug-trace/&#34;&gt;上一篇&lt;/a&gt;给资料助手加了阶段日志。今天让它处理一种具体情形：服务暂时不可用，返回 HTTP 503。你会加一个 &lt;code&gt;--retry-503&lt;/code&gt; 开关，开启后等待 1 秒，只把当前这一轮 API 请求重新发一次。第二轮失败时，第一轮的主题选择和本地笔记查询不用重做。&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/08/ai-agent-06-bounded-retry/&t=从 0 到 1 落地 AI Agent（六）：给 API 请求加一次有上限的重试"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
