@@ -7,7 +7,9 @@ Object.assign(translations.en,{mediaTitle:"Published project media",mediaDescrip
 const projectDetails={focusday:{title:"Focusday",description:{zh:"一个使用 Flutter 和 Dart 构建的自由职业项目工作台概念 Demo，展示项目管理、任务追踪、本地附件和中英文体验。数据保存在设备本地，没有云端同步或账号系统。",en:"A personal Flutter and Dart concept demo for freelance project planning, task tracking, local attachments, and bilingual UX. Data stays on device; there is no cloud sync or account system."},stack:["Flutter","Dart","Material 3","Localization"],noteKey:"demoHonesty"},qingji:{title:{zh:"轻记记账",en:"Light Ledger"},description:{zh:"这里先用合成数据呈现小程序界面的视觉方向。真实项目的个人职责、架构与截图，应在确认可公开范围后补充。",en:"This concept uses synthetic data to preview a mini-program interface. Add real responsibilities, architecture, and screenshots only after confirming what may be disclosed."},stack:["Mini Program","Taro / uni-app","Product UX"],noteKey:"ledgerHonesty"},aivideo:{title:{zh:"AI 产品短片",en:"AI Product Films"},description:{zh:"个人 AI 视频创作与广告概念练习，包括宠物饮水机和服饰产品方向。作品可继续补入实际样片，不宣称商业投放或效果数据。",en:"Personal AI video and product-ad concepts, including a pet water fountain and apparel. Real samples can be added; no paid campaign or performance claims are implied."},stack:["AI Video","Storyboarding","Product Creative"],noteKey:"filmHonesty"},portfolio:{title:{zh:"个人作品集网站",en:"Personal Portfolio"},description:{zh:"本网站作为网站开发演示项目，使用原生 HTML、CSS 和 JavaScript 实现响应式布局、中英切换、项目筛选与详情弹窗。",en:"This website is a web-development demo built with HTML, CSS, and JavaScript, featuring responsive layouts, bilingual content, project filters, and detail dialogs."},stack:["HTML / CSS","JavaScript","Responsive","Accessibility"],noteKey:"portfolioHonesty"}};
 const publicMediaByProject={
   focusday:[],
-  qingji:[],
+  qingji:[
+    {kind:"image",src:"./media/mini-programs/qingji-mini-program-qr.jpeg",title:{zh:"轻记记账小程序码",en:"Qingji Mini Program QR code"}}
+  ],
   aivideo:[
     {kind:"video",src:"./media/ai-product-films/water-fountain-ad.mp4",title:{zh:"宠物饮水机 AI 产品广告",en:"Pet water fountain AI product ad"}},
     {kind:"video",src:"./media/ai-product-films/dress-product-ad.mp4",title:{zh:"米白罗纹吊带裙产品广告",en:"Ivory ribbed dress product ad"}}
