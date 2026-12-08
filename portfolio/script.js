@@ -10,7 +10,7 @@ const publicMediaByProject={
   qingji:[],
   aivideo:[
     {kind:"video",src:"./media/ai-product-films/water-fountain-ad.mp4",title:{zh:"宠物饮水机 AI 产品广告",en:"Pet water fountain AI product ad"}},
-    {kind:"image",src:"./media/ai-product-films/ivory-ribbed-dress.png",title:{zh:"米白罗纹吊带裙产品细节",en:"Ivory ribbed dress product details"}}
+    {kind:"video",src:"./media/ai-product-films/dress-product-ad.mp4",title:{zh:"米白罗纹吊带裙产品广告",en:"Ivory ribbed dress product ad"}}
   ],
   portfolio:[]
 };
