@@ -71,6 +71,29 @@
           </div>
         </section>
 
+        <section class="web-lab section-wrap" id="web-lab" aria-labelledby="web-lab-title">
+          <div class="section-heading"><div><div class="section-kicker" data-i18n="webLabKicker">可交互网页演示</div><h2 id="web-lab-title" data-i18n="webLabTitle">不只展示页面，也展示它如何工作。</h2></div><p data-i18n="webLabNote">试试切换设备尺寸、浏览页面分区，再点击主按钮。这个小型落地页完全由前端交互驱动。</p></div>
+          <div class="lab-toolbar">
+            <div class="lab-toolbar-label"><span class="lab-live-dot"></span><span data-i18n="livePreview">实时预览</span></div>
+            <div class="viewport-switch" role="group" data-i18n-aria="viewportControls" aria-label="Preview size">
+              <button type="button" class="viewport-button active" data-viewport="desktop" aria-pressed="true"><span aria-hidden="true">▱</span><span data-i18n="desktopView">桌面</span></button>
+              <button type="button" class="viewport-button" data-viewport="mobile" aria-pressed="false"><span aria-hidden="true">▯</span><span data-i18n="mobileView">手机</span></button>
+            </div>
+            <button type="button" class="theme-switch" aria-pressed="false"><span class="theme-icon" aria-hidden="true">◐</span><span data-i18n="switchTheme">切换主题</span></button>
+          </div>
+          <div class="lab-stage">
+            <div class="lab-browser" data-viewport="desktop">
+              <div class="lab-browser-bar"><div class="lab-browser-dots"><i></i><i></i><i></i></div><div class="lab-address"><span aria-hidden="true">⌑</span> studio-bloom.example</div><span class="lab-browser-menu" aria-hidden="true">•••</span></div>
+              <div class="demo-site">
+                <header class="demo-site-header"><a href="#web-lab" class="demo-brand"><span class="demo-brand-mark">b</span> bloom<span>.</span></a><nav class="demo-site-nav" aria-label="Demo page navigation"><button type="button" class="demo-nav-link active" data-demo-tab="home" data-i18n="demoNavHome">首页</button><button type="button" class="demo-nav-link" data-demo-tab="features" data-i18n="demoNavFeatures">服务</button><button type="button" class="demo-nav-link" data-demo-tab="pricing" data-i18n="demoNavPricing">方案</button></nav><button type="button" class="demo-contact" data-i18n="demoNavContact">预约咨询 ↗</button></header>
+                <main class="demo-site-main" aria-live="polite"><div class="demo-site-copy"><div class="demo-site-eyebrow"><span>STUDIO BLOOM</span><i></i><span data-i18n="demoEyebrow">为日常留一点呼吸</span></div><h3 class="demo-site-title" data-i18n="demoTitle">让好习惯，<br /><em>自然发生。</em></h3><p class="demo-site-description" data-i18n="demoDescription">一套轻盈的生活管理体验，帮你把想做的事，变成每天都能开始的小步骤。</p><button type="button" class="demo-primary-cta"><span data-i18n="demoCta">开始体验</span><b aria-hidden="true">↗</b></button><div class="demo-social-proof"><div class="demo-avatars" aria-hidden="true"><i>A</i><i>M</i><i>J</i></div><span data-i18n="demoProof">已经有 2,400+ 人开始练习</span></div></div><div class="demo-site-art" aria-hidden="true"><div class="demo-art-sun"></div><div class="demo-art-orbit"></div><div class="demo-art-plant"><i></i><i></i><i></i><i></i><b></b></div><div class="demo-art-card"><span>YOUR DAILY RITUAL</span><strong>01 <i>—</i> 05</strong><div><i></i><i></i><i></i><i></i><i></i></div></div><span class="demo-art-caption">GROW AT YOUR OWN PACE</span></div></main>
+                <footer class="demo-site-footer"><span data-i18n="demoFooter">慢慢来，也是一种进度。</span><span>DESIGNED FOR EVERY DAY <b>✳</b></span></footer>
+              </div>
+            </div>
+          </div>
+          <div class="lab-caption"><span data-i18n="labCaption">响应式布局 · 交互状态 · 主题切换 · 中英双语</span><span class="lab-status"><i></i><span data-i18n="labReady">所有控件均可操作</span></span></div>
+        </section>
+
         <section class="services-section" id="services"><div class="section-wrap"><div class="section-heading light-heading"><div><div class="section-kicker" data-i18n="whatIDo">我能帮你做什么</div><h2 data-i18n="servicesTitle">从一个端，到一整套体验。</h2></div><p data-i18n="servicesNote">可以独立交付，也能融入现有团队协作。</p></div><div class="service-list"><article><span class="service-number">01</span><div><h3 data-i18n="serviceMobile">移动端产品</h3><p>Flutter / Dart · iOS / Swift · Android</p></div><span class="service-desc" data-i18n="serviceMobileDesc">从新功能开发、跨端交付到问题排查与体验优化。</span><span class="service-symbol">↗</span></article><article><span class="service-number">02</span><div><h3 data-i18n="serviceMini">小程序与跨端</h3><p>WeChat Mini Program · Taro · uni-app</p></div><span class="service-desc" data-i18n="serviceMiniDesc">业务流程、接口联调、审核适配和迭代维护。</span><span class="service-symbol">↗</span></article><article><span class="service-number">03</span><div><h3 data-i18n="serviceWeb">网站与 H5</h3><p>Responsive Web · H5 · Frontend</p></div><span class="service-desc" data-i18n="serviceWebDesc">企业展示、管理界面和产品落地页，兼顾细节与适配。</span><span class="service-symbol">↗</span></article><article><span class="service-number">04</span><div><h3 data-i18n="serviceAi">AI 视频与视觉</h3><p>AI Video · Product Creative</p></div><span class="service-desc" data-i18n="serviceAiDesc">产品广告构思、分镜脚本与 AI 视频创作。</span><span class="service-symbol">↗</span></article></div></div></section>
 
         <section class="approach-section section-wrap" id="about"><div class="approach-intro"><div class="section-kicker" data-i18n="howIWork">合作方式</div><h2 data-i18n="approachTitle">少一点猜测，<br /><span>多一点确定。</span></h2><p data-i18n="approachIntro">我习惯先把目标、范围和验收讲清楚，再把复杂问题拆成可交付的小步。合作过程透明，风险尽量提前说。</p><a class="text-link dark-link" href="#contact"><span data-i18n="discuss">讨论你的需求</span></a></div><div class="approach-steps"><article><span>01</span><div><h3 data-i18n="stepListen">先理解问题</h3><p data-i18n="stepListenDesc">对齐用户、目标、现状与真正的成功标准。</p></div></article><article><span>02</span><div><h3 data-i18n="stepScope">拆清范围</h3><p data-i18n="stepScopeDesc">明确一期边界、依赖条件、里程碑和验收方式。</p></div></article><article><span>03</span><div><h3 data-i18n="stepBuild">稳定交付</h3><p data-i18n="stepBuildDesc">短周期同步进展，优先交付可体验、可验证的成果。</p></div></article><article><span>04</span><div><h3 data-i18n="stepCare">认真收尾</h3><p data-i18n="stepCareDesc">整理代码与文档，按约定完成测试、部署和交接。</p></div></article></div></section>
@@ -79,7 +102,7 @@
       </main>
 
       <footer class="site-footer"><a class="brand footer-brand" href="#home"><span class="brand-mark">S<span>.</span></span><span class="brand-name">SHIYUE<span class="brand-domain">.DEV</span></span></a><p data-i18n="footerNote">独立开发者 · 用心做产品</p><div class="footer-right"><span>© 2026 Shiyue</span><a href="https://github.com/swyx-zq" target="_blank" rel="noreferrer">GitHub</a></div></footer>
-      <dialog class="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close details">×</button><div class="dialog-kicker" data-i18n="projectDetails">项目详情</div><h2 id="dialog-title"></h2><p class="dialog-copy"></p><div class="dialog-stack"></div><div class="dialog-honesty"></div></dialog>
+      <dialog class="project-dialog" aria-labelledby="dialog-title"><button class="dialog-close" aria-label="Close details">×</button><div class="dialog-kicker" data-i18n="projectDetails">项目详情</div><h2 id="dialog-title"></h2><p class="dialog-copy"></p><div class="dialog-stack"></div><div class="dialog-honesty"></div><section class="project-media-gallery" aria-labelledby="project-media-title"><div class="project-media-heading"><div><h3 id="project-media-title" data-i18n="mediaTitle">公开作品素材</h3><p data-i18n="mediaDescription">此项目的图片和视频展示。</p></div></div><div class="public-media-grid"></div></section></dialog>
     </div>
   </body>
 </html>
