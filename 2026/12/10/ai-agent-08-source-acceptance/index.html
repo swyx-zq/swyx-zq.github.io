@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="为资料助手建立可重复的来源验收集，离线验证检查逻辑，并按需测试真实模型的主题选择。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="为资料助手建立可重复的来源验收集，离线验证检查逻辑，并按需测试真实模型的主题选择。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-10T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-10T13:01:43.660Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/09/ai-agent-07-dynamic-note-topics/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&text=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&is_video=false&description=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源&body=Check out this article: https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&name=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源&description=&lt;p&gt;&lt;a href=&#34;/2026/12/09/ai-agent-07-dynamic-note-topics/&#34;&gt;上一篇&lt;/a&gt;让资料助手从 &lt;code&gt;notes.json&lt;/code&gt; 读取可查询主题。新增覆盖率笔记后，「怎么跑测试？」和「怎么预览文档？」是否还会选对资料？本节把这类问题和预期来源写成一份验收集，用一个命令逐题比较。以后新增主题，可以再跑一次原来的问题。&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&t=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%A0%B7%E4%BE%8B"><span class="toc-number">1.</span> <span class="toc-text">1. 准备项目与验收样例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%86%99%E4%B8%80%E4%B8%AA%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC"><span class="toc-number">2.</span> <span class="toc-text">2. 写一个验收脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%95%85%E6%84%8F%E6%94%B9%E9%94%99%E4%B8%80%E9%A1%B9%EF%BC%8C%E7%A1%AE%E8%AE%A4%E5%AE%83%E4%BC%9A%E5%A4%B1%E8%B4%A5"><span class="toc-number">3.</span> <span class="toc-text">3. 故意改错一项，确认它会失败</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%8C%89%E9%9C%80%E9%AA%8C%E8%AF%81%E7%9C%9F%E5%AE%9E%E6%A8%A1%E5%9E%8B%E7%9A%84%E4%B8%BB%E9%A2%98%E9%80%89%E6%8B%A9"><span class="toc-number">4.</span> <span class="toc-text">4. 按需验证真实模型的主题选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-10T13:00:00.000Z" class="dt-published" itemprop="datePublished">2026-12-10</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p><a href="/2026/12/09/ai-agent-07-dynamic-note-topics/">上一篇</a>让资料助手从 <code>notes.json</code> 读取可查询主题。新增覆盖率笔记后，「怎么跑测试？」和「怎么预览文档？」是否还会选对资料？本节把这类问题和预期来源写成一份验收集，用一个命令逐题比较。以后新增主题，可以再跑一次原来的问题。</p>
+<span id="more"></span>
+
+<h2 id="1-准备项目与验收样例"><a href="#1-准备项目与验收样例" class="headerlink" title="1. 准备项目与验收样例"></a>1. 准备项目与验收样例</h2><p>进入 <code>notes-agent</code> 目录，确认已有第七篇的 <code>agent.py</code>、<code>ask.py</code> 和 <code>notes.json</code>，且笔记中有 <code>run-tests</code>、<code>preview</code> 和 <code>test-coverage</code> 三个主题。本文用 Python 3.11.16 和 Bash 验证。默认离线运行，只依赖标准库。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line">python3 -m unittest -q test_ask test_ask_errors test_ask_debug test_ask_retry test_ask_topics</span><br><span class="line">python3 agent.py test-coverage</span><br></pre></td></tr></table></figure>
+
+<p>先确认旧的 23 项测试通过，而且本地查询显示来源 <code>notes.json#test-coverage</code>。如果该主题还没有添加，先做完上一篇的覆盖率练习。</p>
+<p>创建 <code>source_cases.json</code>。两种问法都应命中运行测试的笔记，另有预览、覆盖率，以及一条这份示例笔记没有收录的上线问题。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; source_cases.json &lt;&lt;<span class="string">&#x27;JSON&#x27;</span></span><br><span class="line">[</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="string">&quot;id&quot;</span>: <span class="string">&quot;run-tests&quot;</span>,</span><br><span class="line">    <span class="string">&quot;question&quot;</span>: <span class="string">&quot;这个仓库怎么跑测试？&quot;</span>,</span><br><span class="line">    <span class="string">&quot;expected_source&quot;</span>: <span class="string">&quot;notes.json#run-tests&quot;</span>,</span><br><span class="line">    <span class="string">&quot;fixture_topic&quot;</span>: <span class="string">&quot;run-tests&quot;</span></span><br><span class="line">  &#125;,</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="string">&quot;id&quot;</span>: <span class="string">&quot;run-tests-paraphrase&quot;</span>,</span><br><span class="line">    <span class="string">&quot;question&quot;</span>: <span class="string">&quot;提交前，怎么执行项目的单元测试？&quot;</span>,</span><br><span class="line">    <span class="string">&quot;expected_source&quot;</span>: <span class="string">&quot;notes.json#run-tests&quot;</span>,</span><br><span class="line">    <span class="string">&quot;fixture_topic&quot;</span>: <span class="string">&quot;run-tests&quot;</span></span><br><span class="line">  &#125;,</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="string">&quot;id&quot;</span>: <span class="string">&quot;preview&quot;</span>,</span><br><span class="line">    <span class="string">&quot;question&quot;</span>: <span class="string">&quot;怎么在本地打开文档预览？&quot;</span>,</span><br><span class="line">    <span class="string">&quot;expected_source&quot;</span>: <span class="string">&quot;notes.json#preview&quot;</span>,</span><br><span class="line">    <span class="string">&quot;fixture_topic&quot;</span>: <span class="string">&quot;preview&quot;</span></span><br><span class="line">  &#125;,</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="string">&quot;id&quot;</span>: <span class="string">&quot;test-coverage&quot;</span>,</span><br><span class="line">    <span class="string">&quot;question&quot;</span>: <span class="string">&quot;怎么检查单元测试的覆盖率？&quot;</span>,</span><br><span class="line">    <span class="string">&quot;expected_source&quot;</span>: <span class="string">&quot;notes.json#test-coverage&quot;</span>,</span><br><span class="line">    <span class="string">&quot;fixture_topic&quot;</span>: <span class="string">&quot;test-coverage&quot;</span></span><br><span class="line">  &#125;,</span><br><span class="line">  &#123;</span><br><span class="line">    <span class="string">&quot;id&quot;</span>: <span class="string">&quot;out-of-scope&quot;</span>,</span><br><span class="line">    <span class="string">&quot;question&quot;</span>: <span class="string">&quot;这个仓库的生产环境如何审批上线？&quot;</span>,</span><br><span class="line">    <span class="string">&quot;expected_source&quot;</span>: null,</span><br><span class="line">    <span class="string">&quot;fixture_topic&quot;</span>: <span class="string">&quot;unknown&quot;</span></span><br><span class="line">  &#125;</span><br><span class="line">]</span><br><span class="line">JSON</span><br></pre></td></tr></table></figure>
+
+<p><code>expected_source</code> 是人工写下的验收答案，<code>null</code> 表示预期没有来源。<code>fixture_topic</code> 是离线模式里预设的工具选择，两列各自独立。启用真实模型时，由模型根据问题和当前主题决定选哪个键。</p>
+<h2 id="2-写一个验收脚本"><a href="#2-写一个验收脚本" class="headerlink" title="2. 写一个验收脚本"></a>2. 写一个验收脚本</h2><p>在同一目录创建 <code>check_sources.py</code>。两种模式都调用原来的 <code>ask.ask()</code>，这样主题校验、笔记读取和来源生成仍走同一套逻辑。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; check_sources.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import argparse</span><br><span class="line">import json</span><br><span class="line">import os</span><br><span class="line">from pathlib import Path</span><br><span class="line"></span><br><span class="line">import ask</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">CASES_PATH = Path(__file__).resolve().with_name(<span class="string">&quot;source_cases.json&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def load_cases(path):</span><br><span class="line">    cases = json.loads(path.read_text(encoding=<span class="string">&quot;utf-8&quot;</span>))</span><br><span class="line">    <span class="keyword">if</span> not isinstance(cases, list) or not cases:</span><br><span class="line">        raise ValueError(<span class="string">&quot;验收集必须是非空 JSON 数组&quot;</span>)</span><br><span class="line"></span><br><span class="line">    seen = <span class="built_in">set</span>()</span><br><span class="line">    <span class="keyword">for</span> number, <span class="keyword">case</span> <span class="keyword">in</span> enumerate(cases, start=1):</span><br><span class="line">        <span class="keyword">if</span> not isinstance(<span class="keyword">case</span>, dict) or <span class="built_in">set</span>(<span class="keyword">case</span>) != &#123;</span><br><span class="line">            <span class="string">&quot;id&quot;</span>, <span class="string">&quot;question&quot;</span>, <span class="string">&quot;expected_source&quot;</span>, <span class="string">&quot;fixture_topic&quot;</span>,</span><br><span class="line">        &#125;:</span><br><span class="line">            raise ValueError(f<span class="string">&quot;第 &#123;number&#125; 条的字段与示例不一致&quot;</span>)</span><br><span class="line">        <span class="keyword">for</span> field <span class="keyword">in</span> (<span class="string">&quot;id&quot;</span>, <span class="string">&quot;question&quot;</span>, <span class="string">&quot;fixture_topic&quot;</span>):</span><br><span class="line">            <span class="keyword">if</span> not isinstance(<span class="keyword">case</span>[field], str) or not <span class="keyword">case</span>[field].strip():</span><br><span class="line">                raise ValueError(f<span class="string">&quot;第 &#123;number&#125; 条的 &#123;field&#125; 必须是非空字符串&quot;</span>)</span><br><span class="line">        expected = <span class="keyword">case</span>[<span class="string">&quot;expected_source&quot;</span>]</span><br><span class="line">        <span class="keyword">if</span> expected is not None and (not isinstance(expected, str) or not expected.strip()):</span><br><span class="line">            raise ValueError(f<span class="string">&quot;第 &#123;number&#125; 条的 expected_source 必须是非空字符串或 null&quot;</span>)</span><br><span class="line">        <span class="keyword">if</span> <span class="keyword">case</span>[<span class="string">&quot;id&quot;</span>] <span class="keyword">in</span> seen:</span><br><span class="line">            raise ValueError(f<span class="string">&quot;第 &#123;number&#125; 条的 id 重复&quot;</span>)</span><br><span class="line">        seen.add(<span class="keyword">case</span>[<span class="string">&quot;id&quot;</span>])</span><br><span class="line">    <span class="built_in">return</span> cases</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def fixture_responder(topic):</span><br><span class="line">    def respond(payload):</span><br><span class="line">        <span class="keyword">if</span> <span class="string">&quot;previous_response_id&quot;</span> not <span class="keyword">in</span> payload:</span><br><span class="line">            <span class="built_in">return</span> &#123;</span><br><span class="line">                <span class="string">&quot;id&quot;</span>: <span class="string">&quot;resp_fixture&quot;</span>,</span><br><span class="line">                <span class="string">&quot;output&quot;</span>: [&#123;</span><br><span class="line">                    <span class="string">&quot;type&quot;</span>: <span class="string">&quot;function_call&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;name&quot;</span>: <span class="string">&quot;lookup_note&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;call_id&quot;</span>: <span class="string">&quot;call_fixture&quot;</span>,</span><br><span class="line">                    <span class="string">&quot;arguments&quot;</span>: json.dumps(&#123;<span class="string">&quot;topic&quot;</span>: topic&#125;),</span><br><span class="line">                &#125;],</span><br><span class="line">            &#125;</span><br><span class="line"></span><br><span class="line">        tool_output, = payload[<span class="string">&quot;input&quot;</span>]</span><br><span class="line">        note = json.loads(tool_output[<span class="string">&quot;output&quot;</span>])[<span class="string">&quot;note&quot;</span>]</span><br><span class="line">        <span class="built_in">return</span> &#123;<span class="string">&quot;output&quot;</span>: [&#123;</span><br><span class="line">            <span class="string">&quot;type&quot;</span>: <span class="string">&quot;message&quot;</span>,</span><br><span class="line">            <span class="string">&quot;content&quot;</span>: [&#123;<span class="string">&quot;type&quot;</span>: <span class="string">&quot;output_text&quot;</span>, <span class="string">&quot;text&quot;</span>: note&#125;],</span><br><span class="line">        &#125;]&#125;</span><br><span class="line">    <span class="built_in">return</span> respond</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def show_source(<span class="built_in">source</span>):</span><br><span class="line">    <span class="built_in">return</span> <span class="string">&quot;无来源&quot;</span> <span class="keyword">if</span> <span class="built_in">source</span> is None <span class="keyword">else</span> <span class="built_in">source</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def check_cases(cases, query):</span><br><span class="line">    passed = 0</span><br><span class="line">    <span class="keyword">for</span> <span class="keyword">case</span> <span class="keyword">in</span> cases:</span><br><span class="line">        case_id = <span class="keyword">case</span>[<span class="string">&quot;id&quot;</span>]</span><br><span class="line">        expected = <span class="keyword">case</span>[<span class="string">&quot;expected_source&quot;</span>]</span><br><span class="line">        try:</span><br><span class="line">            _, actual = query(<span class="keyword">case</span>)</span><br><span class="line">        except ask.QueryError as exc:</span><br><span class="line">            <span class="built_in">print</span>(f<span class="string">&quot;ERROR &#123;case_id&#125; | &#123;exc&#125;&quot;</span>)</span><br><span class="line">            <span class="built_in">continue</span></span><br><span class="line"></span><br><span class="line">        <span class="keyword">if</span> actual == expected:</span><br><span class="line">            <span class="built_in">print</span>(f<span class="string">&quot;PASS &#123;case_id&#125; | &#123;show_source(actual)&#125;&quot;</span>)</span><br><span class="line">            passed += 1</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            <span class="built_in">print</span>(f<span class="string">&quot;FAIL &#123;case_id&#125; | 预期 &#123;show_source(expected)&#125; | 实际 &#123;show_source(actual)&#125;&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(f<span class="string">&quot;通过 &#123;passed&#125;/&#123;len(cases)&#125;&quot;</span>)</span><br><span class="line">    <span class="built_in">return</span> 0 <span class="keyword">if</span> passed == len(cases) <span class="keyword">else</span> 1</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def main():</span><br><span class="line">    parser = argparse.ArgumentParser(description=<span class="string">&quot;逐题验收资料助手返回的来源&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--live&quot;</span>, action=<span class="string">&quot;store_true&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;调用真实模型，可能产生 API 费用&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line">    try:</span><br><span class="line">        cases = load_cases(CASES_PATH)</span><br><span class="line">    except (OSError, ValueError) as exc:</span><br><span class="line">        parser.error(f<span class="string">&quot;无法加载验收集：&#123;exc&#125;&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">if</span> args.live:</span><br><span class="line">        api_key = os.environ.get(<span class="string">&quot;OPENAI_API_KEY&quot;</span>, <span class="string">&quot;&quot;</span>).strip()</span><br><span class="line">        <span class="keyword">if</span> not api_key:</span><br><span class="line">            parser.error(<span class="string">&quot;请先在当前终端设置 OPENAI_API_KEY&quot;</span>)</span><br><span class="line"></span><br><span class="line">        def live_response(payload):</span><br><span class="line">            <span class="built_in">return</span> ask.request_response(api_key, payload)</span><br><span class="line"></span><br><span class="line">    def query(<span class="keyword">case</span>):</span><br><span class="line">        respond = live_response <span class="keyword">if</span> args.live <span class="keyword">else</span> fixture_responder(<span class="keyword">case</span>[<span class="string">&quot;fixture_topic&quot;</span>])</span><br><span class="line">        <span class="built_in">return</span> ask.ask(<span class="keyword">case</span>[<span class="string">&quot;question&quot;</span>], respond)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(f<span class="string">&quot;模式：&#123;ask.MODEL if args.live else &#x27;离线模拟&#x27;&#125;&quot;</span>)</span><br><span class="line">    <span class="built_in">return</span> check_cases(cases, query)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    raise SystemExit(main())</span><br><span class="line">PY</span><br></pre></td></tr></table></figure>
+
+<p>脚本比较的是程序返回的来源字段，所以模型的答句换一种表达仍可通过。答句有没有准确保留原文命令，需要另设验收项。本篇先把来源匹配跑通。</p>
+<h2 id="3-故意改错一项，确认它会失败"><a href="#3-故意改错一项，确认它会失败" class="headerlink" title="3. 故意改错一项，确认它会失败"></a>3. 故意改错一项，确认它会失败</h2><p>先跑一次离线验收：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 check_sources.py</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;$?&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>预期先看到 <code>模式：离线模拟</code>，接着是五条 <code>PASS</code>，最后显示 <code>通过 5/5</code> 和退出状态 <code>0</code>。</p>
+<p>现在找到编号为 <code>preview</code> 的用例，把它的 <code>expected_source</code> 暂改为 <code>notes.json#run-tests</code>，保留 <code>fixture_topic</code> 为 <code>preview</code>。再跑同一条命令，预期出现：</p>
+<figure class="highlight text"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">FAIL preview | 预期 notes.json#run-tests | 实际 notes.json#preview</span><br><span class="line">通过 4/5</span><br><span class="line">1</span><br></pre></td></tr></table></figure>
+
+<p>把预期来源改回 <code>notes.json#preview</code>，确认恢复到 <code>5/5</code>。这也验证了脚本确实在比较实际返回值。</p>
+<h2 id="4-按需验证真实模型的主题选择"><a href="#4-按需验证真实模型的主题选择" class="headerlink" title="4. 按需验证真实模型的主题选择"></a>4. 按需验证真实模型的主题选择</h2><p>如果已经在当前终端设置了 API Key，并愿意发送样例问题和命中的笔记正文，可以显式开启真实模式：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 check_sources.py --live</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;$?&quot;</span></span><br></pre></td></tr></table></figure>
+
+<p>第一行会显示 <code>ask.py</code> 使用的模型名。记录运行日期、模型和实际通过数，方便下次改笔记后比较。每题最多发起两轮 API 请求，可能产生费用。本文实际运行了离线验收，真实模型的通过数以你这次运行的结果为准。</p>
+<p><code>FAIL</code> 表示有查询结果，但来源和预期不同。<code>ERROR</code> 表示查询没有完成，例如资料读不到或 API 返回错误。两者都会使整次验收退出状态为 <code>1</code>，逐题结果会留在输出里。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>覆盖率用例显示 <code>ERROR</code>，提示主题无效。</strong> 检查 <code>notes.json</code> 是否有 <code>test-coverage</code>。离线替身会选这个键，助手仍会用当前笔记校验。</li>
+<li><strong>上线审批问题在真实模式有来源。</strong> 对照实际笔记。如果你之后确实加了审批笔记，按新的范围更新这条预期，或换一个明确不在笔记里的问题。</li>
+<li><strong>离线 5&#x2F;5，真实模式有 <code>FAIL</code>。</strong> 单独用 <code>python3 ask.py --debug &#39;这里换成失败的原问题&#39;</code> 复查，并核对主题键和问题措辞。离线用例验证的是程序处理和比对，真实模式才能测模型选键。</li>
+</ul>
+<p>下一篇会复用现有查询逻辑，给助手加一个本地 HTTP 入口，用请求调用它并核对返回的来源。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE%E4%B8%8E%E9%AA%8C%E6%94%B6%E6%A0%B7%E4%BE%8B"><span class="toc-number">1.</span> <span class="toc-text">1. 准备项目与验收样例</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%86%99%E4%B8%80%E4%B8%AA%E9%AA%8C%E6%94%B6%E8%84%9A%E6%9C%AC"><span class="toc-number">2.</span> <span class="toc-text">2. 写一个验收脚本</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%95%85%E6%84%8F%E6%94%B9%E9%94%99%E4%B8%80%E9%A1%B9%EF%BC%8C%E7%A1%AE%E8%AE%A4%E5%AE%83%E4%BC%9A%E5%A4%B1%E8%B4%A5"><span class="toc-number">3.</span> <span class="toc-text">3. 故意改错一项，确认它会失败</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E6%8C%89%E9%9C%80%E9%AA%8C%E8%AF%81%E7%9C%9F%E5%AE%9E%E6%A8%A1%E5%9E%8B%E7%9A%84%E4%B8%BB%E9%A2%98%E9%80%89%E6%8B%A9"><span class="toc-number">4.</span> <span class="toc-text">4. 按需验证真实模型的主题选择</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&text=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&is_video=false&description=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源&body=Check out this article: https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&title=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&name=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源&description=&lt;p&gt;&lt;a href=&#34;/2026/12/09/ai-agent-07-dynamic-note-topics/&#34;&gt;上一篇&lt;/a&gt;让资料助手从 &lt;code&gt;notes.json&lt;/code&gt; 读取可查询主题。新增覆盖率笔记后，「怎么跑测试？」和「怎么预览文档？」是否还会选对资料？本节把这类问题和预期来源写成一份验收集，用一个命令逐题比较。以后新增主题，可以再跑一次原来的问题。&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/10/ai-agent-08-source-acceptance/&t=从 0 到 1 落地 AI Agent（八）：用验收集核对答案来源"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
