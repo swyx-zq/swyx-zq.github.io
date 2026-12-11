@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="用 Python 标准库把资料助手接到本机 HTTP 接口，离线验证 JSON 答案、来源和输入错误。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="用 Python 标准库把资料助手接到本机 HTTP 接口，离线验证 JSON 答案、来源和输入错误。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-11T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-11T13:01:49.497Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/10/ai-agent-08-source-acceptance/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&text=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&is_video=false&description=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口&body=Check out this article: https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&name=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口&description=&lt;p&gt;&lt;a href=&#34;/2026/12/10/ai-agent-08-source-acceptance/&#34;&gt;上一篇&lt;/a&gt;用五道题核对了资料助手返回的来源。今天把同一套查询逻辑接到 &lt;code&gt;POST /ask&lt;/code&gt;。终端之外的程序也可以发送一段 JSON，收到 &lt;code&gt;answer&lt;/code&gt; 和 &lt;code&gt;source&lt;/code&gt;。先从本机用 &lt;code&gt;curl&lt;/code&gt; 调用，再核对答案和来源。&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&t=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 准备项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8E%A5%E4%B8%8A%E6%9F%A5%E8%AF%A2%E5%87%BD%E6%95%B0"><span class="toc-number">2.</span> <span class="toc-text">2. 接上查询函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%9C%A8%E4%B8%A4%E4%B8%AA%E7%BB%88%E7%AB%AF%E9%AA%8C%E8%AF%81"><span class="toc-number">3.</span> <span class="toc-text">3. 在两个终端验证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-11T13:00:00.000Z" class="dt-published" itemprop="datePublished">2026-12-11</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p><a href="/2026/12/10/ai-agent-08-source-acceptance/">上一篇</a>用五道题核对了资料助手返回的来源。今天把同一套查询逻辑接到 <code>POST /ask</code>。终端之外的程序也可以发送一段 JSON，收到 <code>answer</code> 和 <code>source</code>。先从本机用 <code>curl</code> 调用，再核对答案和来源。</p>
+<span id="more"></span>
+
+<h2 id="1-准备项目"><a href="#1-准备项目" class="headerlink" title="1. 准备项目"></a>1. 准备项目</h2><p>进入 <code>notes-agent</code> 目录。需要第八篇的 <code>check_sources.py</code>、<code>source_cases.json</code>，以及此前的 <code>agent.py</code>、<code>ask.py</code> 和 <code>notes.json</code>。示例用 Python 3.11.16、Bash 和 curl 验证。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line">curl --version</span><br><span class="line">python3 check_sources.py</span><br></pre></td></tr></table></figure>
+
+<p>先确认终端显示 <code>模式：离线模拟</code> 和 <code>通过 5/5</code>。这次的 HTTP 练习默认复用相同的离线题目，无需 API Key。</p>
+<h2 id="2-接上查询函数"><a href="#2-接上查询函数" class="headerlink" title="2. 接上查询函数"></a>2. 接上查询函数</h2><p>在项目目录创建 <code>serve_notes.py</code>。它负责解析 HTTP 请求和返回 JSON，实际查笔记仍调用 <code>ask.ask()</code>。服务固定监听 <code>127.0.0.1</code>，此处的 Python 标准库服务器用于本机练习。公开部署将在后续步骤处理。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/http.server.html">Python 3.11 的 http.server 文档</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br><span class="line">92</span><br><span class="line">93</span><br><span class="line">94</span><br><span class="line">95</span><br><span class="line">96</span><br><span class="line">97</span><br><span class="line">98</span><br><span class="line">99</span><br><span class="line">100</span><br><span class="line">101</span><br><span class="line">102</span><br><span class="line">103</span><br><span class="line">104</span><br><span class="line">105</span><br><span class="line">106</span><br><span class="line">107</span><br><span class="line">108</span><br><span class="line">109</span><br><span class="line">110</span><br><span class="line">111</span><br><span class="line">112</span><br><span class="line">113</span><br><span class="line">114</span><br><span class="line">115</span><br><span class="line">116</span><br><span class="line">117</span><br><span class="line">118</span><br><span class="line">119</span><br><span class="line">120</span><br><span class="line">121</span><br><span class="line">122</span><br><span class="line">123</span><br><span class="line">124</span><br><span class="line">125</span><br><span class="line">126</span><br><span class="line">127</span><br><span class="line">128</span><br><span class="line">129</span><br><span class="line">130</span><br><span class="line">131</span><br><span class="line">132</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; serve_notes.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import argparse</span><br><span class="line">import json</span><br><span class="line">import os</span><br><span class="line">from http.server import BaseHTTPRequestHandler, HTTPServer</span><br><span class="line"></span><br><span class="line">import agent</span><br><span class="line">import ask</span><br><span class="line">from check_sources import CASES_PATH, fixture_responder, load_cases</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">HOST = <span class="string">&quot;127.0.0.1&quot;</span></span><br><span class="line">MAX_BODY_BYTES = 8192</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">class NotesHandler(BaseHTTPRequestHandler):</span><br><span class="line">    def setup(self):</span><br><span class="line">        self.request.settimeout(5)</span><br><span class="line">        super().setup()</span><br><span class="line"></span><br><span class="line">    def send_json(self, status, payload, headers=()):</span><br><span class="line">        data = json.dumps(payload, ensure_ascii=False).encode(<span class="string">&quot;utf-8&quot;</span>)</span><br><span class="line">        self.send_response(status)</span><br><span class="line">        self.send_header(<span class="string">&quot;Content-Type&quot;</span>, <span class="string">&quot;application/json; charset=utf-8&quot;</span>)</span><br><span class="line">        self.send_header(<span class="string">&quot;Content-Length&quot;</span>, str(len(data)))</span><br><span class="line">        <span class="keyword">for</span> name, value <span class="keyword">in</span> headers:</span><br><span class="line">            self.send_header(name, value)</span><br><span class="line">        self.end_headers()</span><br><span class="line">        self.wfile.write(data)</span><br><span class="line"></span><br><span class="line">    def do_GET(self):</span><br><span class="line">        <span class="keyword">if</span> self.path == <span class="string">&quot;/ask&quot;</span>:</span><br><span class="line">            self.send_json(405, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;请使用 POST /ask&quot;</span>&#125;, ((&quot;Allow&quot;, &quot;POST&quot;),))</span><br><span class="line">        <span class="keyword">else</span>:</span><br><span class="line">            self.send_json(404, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;接口不存在&quot;</span>&#125;)</span><br><span class="line"></span><br><span class="line">    def do_POST(self):</span><br><span class="line">        <span class="keyword">if</span> self.path != <span class="string">&quot;/ask&quot;</span>:</span><br><span class="line">            self.send_json(404, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;接口不存在&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        host = f<span class="string">&quot;&#123;HOST&#125;:&#123;self.server.server_port&#125;&quot;</span></span><br><span class="line">        <span class="keyword">if</span> self.headers.get_all(<span class="string">&quot;Host&quot;</span>) != [host] or self.headers.get(<span class="string">&quot;Origin&quot;</span>) is not None:</span><br><span class="line">            self.send_json(403, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;请用本机终端访问该端口&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        <span class="keyword">if</span> self.headers.get_content_type() != <span class="string">&quot;application/json&quot;</span>:</span><br><span class="line">            self.send_json(415, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;Content-Type 必须是 application/json&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line"></span><br><span class="line">        lengths = self.headers.get_all(<span class="string">&quot;Content-Length&quot;</span>) or []</span><br><span class="line">        <span class="keyword">if</span> len(lengths) != 1 or self.headers.get(<span class="string">&quot;Transfer-Encoding&quot;</span>) is not None:</span><br><span class="line">            self.send_json(400, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;请发送带 Content-Length 的 JSON&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        length = lengths[0].strip()</span><br><span class="line">        <span class="keyword">if</span> not length.isascii() or not length.isdecimal():</span><br><span class="line">            self.send_json(400, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;Content-Length 格式不正确&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        length = length.lstrip(<span class="string">&quot;0&quot;</span>) or <span class="string">&quot;0&quot;</span></span><br><span class="line">        <span class="keyword">if</span> len(length) &gt; 4 or int(length) &gt; MAX_BODY_BYTES:</span><br><span class="line">            self.send_json(413, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;请求体最多 8192 字节&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line"></span><br><span class="line">        size = int(length)</span><br><span class="line">        try:</span><br><span class="line">            raw = self.rfile.read(size)</span><br><span class="line">        except TimeoutError:</span><br><span class="line">            self.send_json(408, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;读取请求超时&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        <span class="keyword">if</span> len(raw) != size:</span><br><span class="line">            self.send_json(400, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;请求体不完整&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        try:</span><br><span class="line">            body = json.loads(raw.decode(<span class="string">&quot;utf-8&quot;</span>))</span><br><span class="line">        except (UnicodeDecodeError, json.JSONDecodeError):</span><br><span class="line">            self.send_json(400, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;请求体需要是 UTF-8 JSON&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line"></span><br><span class="line">        question = body.get(<span class="string">&quot;question&quot;</span>) <span class="keyword">if</span> isinstance(body, dict) <span class="keyword">else</span> None</span><br><span class="line">        <span class="keyword">if</span> not isinstance(question, str) or not question.strip():</span><br><span class="line">            self.send_json(400, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;question 必须是非空字符串&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line"></span><br><span class="line">        try:</span><br><span class="line">            answer, <span class="built_in">source</span> = self.server.query(question.strip())</span><br><span class="line">        except ask.QueryError:</span><br><span class="line">            self.send_json(500, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;查询失败，请检查笔记或 API 配置&quot;</span>&#125;)</span><br><span class="line">            <span class="built_in">return</span></span><br><span class="line">        self.send_json(200, &#123;<span class="string">&quot;answer&quot;</span>: answer, <span class="string">&quot;source&quot;</span>: <span class="built_in">source</span>&#125;)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def main():</span><br><span class="line">    parser = argparse.ArgumentParser(description=<span class="string">&quot;在本机启动资料助手 HTTP 接口&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--port&quot;</span>, <span class="built_in">type</span>=int, default=8765)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--live&quot;</span>, action=<span class="string">&quot;store_true&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;调用真实模型，可能产生 API 费用&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line">    <span class="keyword">if</span> not 0 &lt;= args.port &lt;= 65535:</span><br><span class="line">        parser.error(<span class="string">&quot;--port 须在 0 到 65535 之间&quot;</span>)</span><br><span class="line"></span><br><span class="line">    api_key = os.environ.get(<span class="string">&quot;OPENAI_API_KEY&quot;</span>, <span class="string">&quot;&quot;</span>).strip() <span class="keyword">if</span> args.live <span class="keyword">else</span> <span class="string">&quot;&quot;</span></span><br><span class="line">    <span class="keyword">if</span> args.live and not api_key:</span><br><span class="line">        parser.error(<span class="string">&quot;请先在当前终端设置 OPENAI_API_KEY&quot;</span>)</span><br><span class="line"></span><br><span class="line">    topics = &#123;&#125;</span><br><span class="line">    <span class="keyword">if</span> not args.live:</span><br><span class="line">        try:</span><br><span class="line">            cases = load_cases(CASES_PATH)</span><br><span class="line">        except (OSError, ValueError) as exc:</span><br><span class="line">            parser.error(f<span class="string">&quot;无法加载离线题目：&#123;exc&#125;&quot;</span>)</span><br><span class="line">        topics = &#123;<span class="keyword">case</span>[<span class="string">&quot;question&quot;</span>]: <span class="keyword">case</span>[<span class="string">&quot;fixture_topic&quot;</span>] <span class="keyword">for</span> <span class="keyword">case</span> <span class="keyword">in</span> cases&#125;</span><br><span class="line"></span><br><span class="line">    def query(question):</span><br><span class="line">        <span class="keyword">if</span> args.live:</span><br><span class="line">            <span class="built_in">return</span> ask.ask(question, lambda payload: ask.request_response(api_key, payload))</span><br><span class="line">        topic = topics.get(question, agent.UNKNOWN_TOPIC)</span><br><span class="line">        <span class="built_in">return</span> ask.ask(question, fixture_responder(topic))</span><br><span class="line"></span><br><span class="line">    try:</span><br><span class="line">        server = HTTPServer((HOST, args.port), NotesHandler)</span><br><span class="line">    except OSError as exc:</span><br><span class="line">        parser.exit(<span class="number">1</span>, f&quot;无法监听本机端口：&#123;exc&#125;\n&quot;)</span><br><span class="line">    with server:</span><br><span class="line">        server.query = query</span><br><span class="line">        mode = &quot;真实模型&quot; if args.live else &quot;离线模拟&quot;</span><br><span class="line">        print(f&quot;模式：&#123;mode&#125; | http://&#123;HOST&#125;:&#123;server.server_port&#125;/ask&quot;, flush=True)</span><br><span class="line">        try:</span><br><span class="line">            server.serve_forever()</span><br><span class="line">        except KeyboardInterrupt:</span><br><span class="line">            print(&quot;\n服务已停止&quot;)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">if __name__ == &quot;__main__&quot;:</span><br><span class="line">    main()</span><br><span class="line">PY</span><br></pre></td></tr></table></figure>
+
+<p>离线模式按 <code>source_cases.json</code> 的题目文字选择预设主题，答案仍来自当前笔记。题目未匹配时，助手正常返回未收录，HTTP 状态码为 <code>200</code>，<code>source</code> 为 <code>null</code>。使用 <code>--live</code> 启动时才会调用原来的模型接口。</p>
+<h2 id="3-在两个终端验证"><a href="#3-在两个终端验证" class="headerlink" title="3. 在两个终端验证"></a>3. 在两个终端验证</h2><p>第一个终端启动服务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 serve_notes.py</span><br></pre></td></tr></table></figure>
+
+<p>预期显示 <code>模式：离线模拟 | http://127.0.0.1:8765/ask</code>。让它保持运行。</p>
+<p>在第二个终端发送覆盖率问题，再发送一个空问题：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br></pre></td><td class="code"><pre><span class="line">curl -sS -i <span class="string">&#x27;http://127.0.0.1:8765/ask&#x27;</span> \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  --data-binary <span class="string">&#x27;&#123;&quot;question&quot;:&quot;怎么检查单元测试的覆盖率？&quot;&#125;&#x27;</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;\n&#x27;</span></span><br><span class="line">curl -sS -i <span class="string">&#x27;http://127.0.0.1:8765/ask&#x27;</span> \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  --data-binary <span class="string">&#x27;&#123;&quot;question&quot;:&quot;&quot;&#125;&#x27;</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;\n&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>第一条应返回 <code>200 OK</code> 和 JSON，<code>source</code> 应为 <code>notes.json#test-coverage</code>，<code>answer</code> 应和笔记正文一致。第二条应返回 <code>400 Bad Request</code> 及 <code>{&quot;error&quot;: &quot;question 必须是非空字符串&quot;}</code>。</p>
+<p>把第一条里的问题换成 <code>这个仓库的生产环境如何审批上线？</code>，再发一次。预期仍返回 <code>200 OK</code>，这次的 <code>source</code> 应为 <code>null</code>。练习完成后在第一个终端按 <code>Ctrl+C</code> 停止服务。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>端口已被占用或 curl 连不上。</strong> 确认第一个终端还在运行。端口冲突时用 <code>python3 serve_notes.py --port 8766</code> 启动，并把 curl 地址同步改成 <code>8766</code>。保留地址中的 <code>127.0.0.1</code>。</li>
+<li><strong>离线模式换个说法就返回 <code>null</code>。</strong> 离线按验收集里的原句匹配。想测自然语言选题，可在设置 API Key 后执行 <code>python3 serve_notes.py --live</code>，请求仍发往本机同一地址。本篇实测本机 HTTP 和离线查询，真实模式可能产生 API 费用。</li>
+<li><strong>拿到了 <code>415</code>。</strong> 检查请求是否设置了 <code>Content-Type: application/json</code>。如果返回 <code>400</code>，检查 JSON 拼写和 <code>question</code> 值。</li>
+</ul>
+<p>下一篇会复用第八篇的验收题目，写一个 HTTP 冒烟测试，一次检查接口状态、JSON 格式和答案来源。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 准备项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8E%A5%E4%B8%8A%E6%9F%A5%E8%AF%A2%E5%87%BD%E6%95%B0"><span class="toc-number">2.</span> <span class="toc-text">2. 接上查询函数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%9C%A8%E4%B8%A4%E4%B8%AA%E7%BB%88%E7%AB%AF%E9%AA%8C%E8%AF%81"><span class="toc-number">3.</span> <span class="toc-text">3. 在两个终端验证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&text=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&is_video=false&description=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口&body=Check out this article: https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&title=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&name=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口&description=&lt;p&gt;&lt;a href=&#34;/2026/12/10/ai-agent-08-source-acceptance/&#34;&gt;上一篇&lt;/a&gt;用五道题核对了资料助手返回的来源。今天把同一套查询逻辑接到 &lt;code&gt;POST /ask&lt;/code&gt;。终端之外的程序也可以发送一段 JSON，收到 &lt;code&gt;answer&lt;/code&gt; 和 &lt;code&gt;source&lt;/code&gt;。先从本机用 &lt;code&gt;curl&lt;/code&gt; 调用，再核对答案和来源。&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/11/ai-agent-09-local-http-endpoint/&t=从 0 到 1 落地 AI Agent（九）：给资料助手加一个本地 HTTP 入口"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
