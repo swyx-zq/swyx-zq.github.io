@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="启动临时本机服务，复用五道验收题，检查 HTTP 状态、JSON 字段与来源，测试结束自动清理。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="启动临时本机服务，复用五道验收题，检查 HTTP 状态、JSON 字段与来源，测试结束自动清理。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-13T03:21:00.000Z">
+<meta property="article:modified_time" content="2026-12-13T03:22:46.280Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/11/ai-agent-09-local-http-endpoint/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&text=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&is_video=false&description=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口&body=Check out this article: https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&name=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口&description=&lt;p&gt;&lt;a href=&#34;/2026/12/11/ai-agent-09-local-http-endpoint/&#34;&gt;上一篇&lt;/a&gt;用 &lt;code&gt;curl&lt;/code&gt; 手动检查了 &lt;code&gt;POST /ask&lt;/code&gt;。今天把这项检查做成 HTTP 冒烟测试。一条命令启动本机服务，重跑第八篇的五道题，再检查空问题和错误的媒体类型。改动服务后，可以马上知道客户端还能不能按原来的约定调用它。&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&t=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 准备已有项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%86%99%E6%88%90%E5%8F%AF%E4%BB%A5%E9%87%8D%E5%A4%8D%E8%BF%90%E8%A1%8C%E7%9A%84%E6%B5%8B%E8%AF%95"><span class="toc-number">2.</span> <span class="toc-text">2. 写成可以重复运行的测试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%85%88%E8%B7%91%E9%80%9A%EF%BC%8C%E5%86%8D%E9%AA%8C%E8%AF%81%E8%83%BD%E5%8F%91%E7%8E%B0%E6%8E%A5%E5%8F%A3%E9%94%99%E8%AF%AF"><span class="toc-number">3.</span> <span class="toc-text">3. 先跑通，再验证能发现接口错误</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-13T03:21:00.000Z" class="dt-published" itemprop="datePublished">2026-12-13</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p><a href="/2026/12/11/ai-agent-09-local-http-endpoint/">上一篇</a>用 <code>curl</code> 手动检查了 <code>POST /ask</code>。今天把这项检查做成 HTTP 冒烟测试。一条命令启动本机服务，重跑第八篇的五道题，再检查空问题和错误的媒体类型。改动服务后，可以马上知道客户端还能不能按原来的约定调用它。</p>
+<span id="more"></span>
+
+<h2 id="1-准备已有项目"><a href="#1-准备已有项目" class="headerlink" title="1. 准备已有项目"></a>1. 准备已有项目</h2><p>进入 <code>notes-agent</code> 目录，确认已有 <code>serve_notes.py</code>、<code>source_cases.json</code> 及前几篇的代码和笔记。本篇实测环境是 macOS、Bash 和 Python 3.11.16。等启动消息的代码使用 Unix 管道，Linux 可以使用同一写法。测试走本机回环和离线题库，无需 API Key。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/select.html#select.select">Python 3.11 的 select 文档</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line">python3 check_sources.py</span><br></pre></td></tr></table></figure>
+
+<p>确认前一轮来源验收显示 <code>通过 5/5</code>。本次会新开临时端口，直接向 HTTP 服务发送题目，检查包在查询逻辑外面的请求和响应。</p>
+<h2 id="2-写成可以重复运行的测试"><a href="#2-写成可以重复运行的测试" class="headerlink" title="2. 写成可以重复运行的测试"></a>2. 写成可以重复运行的测试</h2><p>在项目目录创建 <code>test_http_smoke.py</code>：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; test_http_smoke.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import json</span><br><span class="line">import re</span><br><span class="line">import <span class="keyword">select</span></span><br><span class="line">import subprocess</span><br><span class="line">import sys</span><br><span class="line">import unittest</span><br><span class="line">from http.client import HTTPConnection</span><br><span class="line">from pathlib import Path</span><br><span class="line"></span><br><span class="line">from check_sources import CASES_PATH, load_cases</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">PROJECT_DIR = Path(__file__).resolve().parent</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def stop_server(process):</span><br><span class="line">    <span class="keyword">if</span> process.poll() is None:</span><br><span class="line">        process.terminate()</span><br><span class="line">    try:</span><br><span class="line">        process.communicate(<span class="built_in">timeout</span>=5)</span><br><span class="line">    except subprocess.TimeoutExpired:</span><br><span class="line">        process.kill()</span><br><span class="line">        process.communicate()</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">class NotesHttpSmokeTests(unittest.TestCase):</span><br><span class="line">    @classmethod</span><br><span class="line">    def setUpClass(cls):</span><br><span class="line">        cls.cases = load_cases(CASES_PATH)</span><br><span class="line">        process = subprocess.Popen(</span><br><span class="line">            [sys.executable, <span class="string">&quot;serve_notes.py&quot;</span>, <span class="string">&quot;--port&quot;</span>, <span class="string">&quot;0&quot;</span>],</span><br><span class="line">            cwd=PROJECT_DIR,</span><br><span class="line">            stdout=subprocess.PIPE,</span><br><span class="line">            text=True,</span><br><span class="line">            encoding=<span class="string">&quot;utf-8&quot;</span>,</span><br><span class="line">        )</span><br><span class="line">        cls.addClassCleanup(stop_server, process)</span><br><span class="line">        ready, _, _ = select.select([process.stdout], [], [], 5)</span><br><span class="line">        <span class="keyword">if</span> not ready:</span><br><span class="line">            raise RuntimeError(<span class="string">&quot;5 秒内未收到本机服务的启动消息&quot;</span>)</span><br><span class="line">        line = process.stdout.readline().strip()</span><br><span class="line">        match = re.fullmatch(r<span class="string">&quot;模式：离线模拟 \| http://127\.0\.0\.1:(\d+)/ask&quot;</span>, line)</span><br><span class="line">        <span class="keyword">if</span> not match:</span><br><span class="line">            raise RuntimeError(f<span class="string">&quot;未收到预期的离线启动消息：&#123;line!r&#125;&quot;</span>)</span><br><span class="line">        cls.port = int(match[1])</span><br><span class="line"></span><br><span class="line">    def post_json(self, payload, *, expected_status=200, content_type=<span class="string">&quot;application/json&quot;</span>):</span><br><span class="line">        connection = HTTPConnection(<span class="string">&quot;127.0.0.1&quot;</span>, self.port, <span class="built_in">timeout</span>=5)</span><br><span class="line">        try:</span><br><span class="line">            connection.request(</span><br><span class="line">                <span class="string">&quot;POST&quot;</span>,</span><br><span class="line">                <span class="string">&quot;/ask&quot;</span>,</span><br><span class="line">                body=json.dumps(payload, ensure_ascii=False).encode(<span class="string">&quot;utf-8&quot;</span>),</span><br><span class="line">                headers=&#123;<span class="string">&quot;Content-Type&quot;</span>: content_type&#125;,</span><br><span class="line">            )</span><br><span class="line">            with connection.getresponse() as response:</span><br><span class="line">                self.assertEqual(response.status, expected_status)</span><br><span class="line">                self.assertEqual(response.headers.get_content_type(), <span class="string">&quot;application/json&quot;</span>)</span><br><span class="line">                result = json.loads(response.read())</span><br><span class="line">        finally:</span><br><span class="line">            connection.close()</span><br><span class="line">        self.assertIsInstance(result, dict)</span><br><span class="line">        <span class="built_in">return</span> result</span><br><span class="line"></span><br><span class="line">    def test_five_questions_return_expected_sources(self):</span><br><span class="line">        <span class="keyword">for</span> <span class="keyword">case</span> <span class="keyword">in</span> self.cases:</span><br><span class="line">            with self.subTest(<span class="keyword">case</span>=<span class="keyword">case</span>[<span class="string">&quot;id&quot;</span>]):</span><br><span class="line">                result = self.post_json(&#123;<span class="string">&quot;question&quot;</span>: <span class="keyword">case</span>[<span class="string">&quot;question&quot;</span>]&#125;)</span><br><span class="line">                self.assertEqual(<span class="built_in">set</span>(result), &#123;<span class="string">&quot;answer&quot;</span>, <span class="string">&quot;source&quot;</span>&#125;)</span><br><span class="line">                self.assertIsInstance(result[<span class="string">&quot;answer&quot;</span>], str)</span><br><span class="line">                self.assertTrue(result[<span class="string">&quot;answer&quot;</span>].strip())</span><br><span class="line">                self.assertEqual(result[<span class="string">&quot;source&quot;</span>], <span class="keyword">case</span>[<span class="string">&quot;expected_source&quot;</span>])</span><br><span class="line"></span><br><span class="line">    def test_empty_question_returns_400(self):</span><br><span class="line">        result = self.post_json(&#123;<span class="string">&quot;question&quot;</span>: <span class="string">&quot;  &quot;</span>&#125;, expected_status=400)</span><br><span class="line">        self.assertEqual(result, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;question 必须是非空字符串&quot;</span>&#125;)</span><br><span class="line"></span><br><span class="line">    def test_wrong_content_type_returns_415(self):</span><br><span class="line">        result = self.post_json(</span><br><span class="line">            &#123;<span class="string">&quot;question&quot;</span>: <span class="string">&quot;怎么检查单元测试的覆盖率？&quot;</span>&#125;,</span><br><span class="line">            expected_status=415,</span><br><span class="line">            content_type=<span class="string">&quot;text/plain&quot;</span>,</span><br><span class="line">        )</span><br><span class="line">        self.assertEqual(result, &#123;<span class="string">&quot;error&quot;</span>: <span class="string">&quot;Content-Type 必须是 application/json&quot;</span>&#125;)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    unittest.main()</span><br><span class="line">PY</span><br></pre></td></tr></table></figure>
+
+<p><code>--port 0</code> 让系统分配空闲端口，测试从启动消息取端口。每次 HTTP 调用都有超时。<code>addClassCleanup()</code> 在启动和用例失败时也负责结束进程。五道题分别作为子测试，某道题失败时，输出会标出它的 <code>id</code>。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/unittest.html#unittest.TestCase.addClassCleanup">Python 3.11 的 unittest 文档</a></p>
+<h2 id="3-先跑通，再验证能发现接口错误"><a href="#3-先跑通，再验证能发现接口错误" class="headerlink" title="3. 先跑通，再验证能发现接口错误"></a>3. 先跑通，再验证能发现接口错误</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 -m unittest -v test_http_smoke</span><br></pre></td></tr></table></figure>
+
+<p>预期看到三个用例通过，末尾是 <code>Ran 3 tests</code> 和 <code>OK</code>。第一个用例发五个请求，另外两个各发一个，合计七个 HTTP 请求。未收录的题在第一个用例里，要求 HTTP <code>200</code> 且 <code>source</code> 是 JSON <code>null</code>。</p>
+<p>现在把测试文件里 <code>connection.request()</code> 的 <code>&quot;/ask&quot;</code> 暂时改成 <code>&quot;/missing&quot;</code>。单独执行第一个用例：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 test_http_smoke.py -v NotesHttpSmokeTests.test_five_questions_return_expected_sources</span><br></pre></td></tr></table></figure>
+
+<p>预期看到 <code>404 != 200</code>，以及失败题目的 <code>id</code>。把路径改回 <code>&quot;/ask&quot;</code>，再跑完整回归：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 -m unittest discover -v</span><br></pre></td></tr></table></figure>
+
+<p>预期末尾出现 <code>Ran 26 tests</code> 和 <code>OK</code>，包含之前的 23 项与本次的 3 项。整套练习都在离线模式运行。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>只看到启动失败。</strong> 阅读服务进程先打印的错误。确认在项目目录执行、前一篇代码已落盘，并且环境允许监听 <code>127.0.0.1</code>。如果用的是 Windows，可在 WSL 里运行本例的 Bash 命令。</li>
+<li><strong>只有覆盖率题不通过。</strong> 用 <code>python3 agent.py test-coverage</code> 检查本地笔记，再核对 <code>source_cases.json</code> 的预期来源。</li>
+<li><strong>服务终端的访问日志出现在测试输出里。</strong> 测试继承服务的标准错误，方便看状态码；最终结果以 <code>unittest</code> 的 <code>OK</code> 或 <code>FAILED</code> 为准。</li>
+<li><strong>真实模型还能否选对主题？</strong> 本篇验证的是本机接口和离线工具选择。需要单独验证真实模型时，沿用第八篇的 <code>python3 check_sources.py --live</code>。</li>
+</ul>
+<p>下一篇把笔记文件路径变成启动配置，验证同一份程序能用两套独立资料，而无需改动查询代码。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E5%B7%B2%E6%9C%89%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 准备已有项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E5%86%99%E6%88%90%E5%8F%AF%E4%BB%A5%E9%87%8D%E5%A4%8D%E8%BF%90%E8%A1%8C%E7%9A%84%E6%B5%8B%E8%AF%95"><span class="toc-number">2.</span> <span class="toc-text">2. 写成可以重复运行的测试</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E5%85%88%E8%B7%91%E9%80%9A%EF%BC%8C%E5%86%8D%E9%AA%8C%E8%AF%81%E8%83%BD%E5%8F%91%E7%8E%B0%E6%8E%A5%E5%8F%A3%E9%94%99%E8%AF%AF"><span class="toc-number">3.</span> <span class="toc-text">3. 先跑通，再验证能发现接口错误</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">4.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&text=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&is_video=false&description=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口&body=Check out this article: https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&title=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&name=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口&description=&lt;p&gt;&lt;a href=&#34;/2026/12/11/ai-agent-09-local-http-endpoint/&#34;&gt;上一篇&lt;/a&gt;用 &lt;code&gt;curl&lt;/code&gt; 手动检查了 &lt;code&gt;POST /ask&lt;/code&gt;。今天把这项检查做成 HTTP 冒烟测试。一条命令启动本机服务，重跑第八篇的五道题，再检查空问题和错误的媒体类型。改动服务后，可以马上知道客户端还能不能按原来的约定调用它。&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/13/ai-agent-10-http-smoke-test/&t=从 0 到 1 落地 AI Agent（十）：自动验收本机 HTTP 接口"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
