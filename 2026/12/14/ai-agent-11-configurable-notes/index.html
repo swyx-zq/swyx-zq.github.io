@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="给本机资料助手增加 --notes 启动参数，用两个服务进程验证答案和来源随资料文件切换。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="给本机资料助手增加 --notes 启动参数，用两个服务进程验证答案和来源随资料文件切换。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-14T13:00:00.000Z">
+<meta property="article:modified_time" content="2026-12-14T13:04:33.922Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/13/ai-agent-10-http-smoke-test/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&text=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&is_video=false&description=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件&body=Check out this article: https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&name=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件&description=&lt;p&gt;第十篇用冒烟测试确认了 &lt;code&gt;POST /ask&lt;/code&gt; 的返回格式。今天让同一份代码读取不同的项目资料。启动时指定 &lt;code&gt;--notes&lt;/code&gt;，然后向两个进程发送同一个问题，核对它们是否各自使用了选中的文件。&lt;a href=&#34;/2026/12/13/ai-agent-10-http-smoke-test/&#34;&gt;第十篇的 HTTP 冒烟测试&lt;/a&gt;&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&t=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%A3%80%E6%9F%A5%E5%BD%93%E5%89%8D%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 检查当前项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8A%8A%E6%96%87%E4%BB%B6%E8%B7%AF%E5%BE%84%E4%BC%A0%E7%BB%99%E6%9F%A5%E8%AF%A2%E9%80%BB%E8%BE%91"><span class="toc-number">2.</span> <span class="toc-text">2. 把文件路径传给查询逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%B7%BB%E5%8A%A0%E6%9C%8D%E5%8A%A1%E5%90%AF%E5%8A%A8%E5%8F%82%E6%95%B0"><span class="toc-number">3.</span> <span class="toc-text">3. 添加服务启动参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%94%A8%E5%90%8C%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98%E6%A0%B8%E5%AF%B9%E4%B8%A4%E4%BB%BD%E8%B5%84%E6%96%99"><span class="toc-number">4.</span> <span class="toc-text">4. 用同一个问题核对两份资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-14T13:00:00.000Z" class="dt-published" itemprop="datePublished">2026-12-14</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>第十篇用冒烟测试确认了 <code>POST /ask</code> 的返回格式。今天让同一份代码读取不同的项目资料。启动时指定 <code>--notes</code>，然后向两个进程发送同一个问题，核对它们是否各自使用了选中的文件。<a href="/2026/12/13/ai-agent-10-http-smoke-test/">第十篇的 HTTP 冒烟测试</a></p>
+<span id="more"></span>
+
+<h2 id="1-检查当前项目"><a href="#1-检查当前项目" class="headerlink" title="1. 检查当前项目"></a>1. 检查当前项目</h2><p>进入 <code>notes-agent</code> 目录。本文使用前十篇的代码和题库，在 macOS、Bash、Python 3.11.16 和 curl 8.7.1 下验证。两组示例都使用离线模式，无需 API Key。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line">python3 -m unittest -q test_http_smoke</span><br></pre></td></tr></table></figure>
+
+<p>确认三个冒烟测试通过。运行时仍需允许 Python 监听本机回环端口。</p>
+<h2 id="2-把文件路径传给查询逻辑"><a href="#2-把文件路径传给查询逻辑" class="headerlink" title="2. 把文件路径传给查询逻辑"></a>2. 把文件路径传给查询逻辑</h2><p>打开 <code>agent.py</code>，把 <code>load_notes()</code> 的定义和紧接着读取 JSON 的第一行替换为下面三行。后面的字段和主题校验接着保留在函数里。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">load_notes</span>(<span class="params">path: Path | <span class="literal">None</span> = <span class="literal">None</span></span>) -&gt; <span class="built_in">dict</span>[<span class="built_in">str</span>, <span class="built_in">str</span>]:</span><br><span class="line">    selected_path = NOTES_PATH <span class="keyword">if</span> path <span class="keyword">is</span> <span class="literal">None</span> <span class="keyword">else</span> path</span><br><span class="line">    notes = json.loads(selected_path.read_text(encoding=<span class="string">&quot;utf-8&quot;</span>))</span><br></pre></td></tr></table></figure>
+
+<p>打开 <code>ask.py</code>，在 <code>ask()</code> 函数里做四处编辑。每行沿用原来的缩进。</p>
+<ol>
+<li>将定义改成 <code>def ask(question, respond, *, debug=False, notes_path=None):</code>。</li>
+<li>将 <code>notes_path = agent.NOTES_PATH</code> 改为 <code>notes_path = agent.NOTES_PATH if notes_path is None else notes_path</code>。</li>
+<li>将 <code>notes = agent.load_notes()</code> 改为 <code>notes = agent.load_notes(notes_path)</code>。</li>
+<li>将读取失败时的提示改为 <code>raise QueryError(f&quot;无法读取 {notes_path.name}，请检查文件是否存在及内容格式。&quot;) from exc</code>。</li>
+</ol>
+<p>文件名已在上一版函数末尾用来拼接 <code>source</code>。现在读取正文和拼接来源使用同一个路径。命令行查询和旧测试省略这个参数时，会继续读取脚本旁边的 <code>notes.json</code>。</p>
+<h2 id="3-添加服务启动参数"><a href="#3-添加服务启动参数" class="headerlink" title="3. 添加服务启动参数"></a>3. 添加服务启动参数</h2><p>在 <code>serve_notes.py</code> 导入区添加 <code>from pathlib import Path</code>，然后从 <code>def main():</code> 开始替换到文件末尾。前面的 <code>NotesHandler</code> 类继续负责解析和响应 HTTP 请求。</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">main</span>():</span><br><span class="line">    parser = argparse.ArgumentParser(description=<span class="string">&quot;在本机启动资料助手 HTTP 接口&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--port&quot;</span>, <span class="built_in">type</span>=<span class="built_in">int</span>, default=<span class="number">8765</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--notes&quot;</span>, <span class="built_in">type</span>=Path, default=agent.NOTES_PATH, <span class="built_in">help</span>=<span class="string">&quot;笔记 JSON 的路径&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--live&quot;</span>, action=<span class="string">&quot;store_true&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;调用真实模型，可能产生 API 费用&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> <span class="number">0</span> &lt;= args.port &lt;= <span class="number">65535</span>:</span><br><span class="line">        parser.error(<span class="string">&quot;--port 须在 0 到 65535 之间&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        notes_path = args.notes.expanduser().absolute()</span><br><span class="line">        agent.load_notes(notes_path)</span><br><span class="line">    <span class="keyword">except</span> (OSError, ValueError, RuntimeError) <span class="keyword">as</span> exc:</span><br><span class="line">        parser.error(<span class="string">f&quot;无法加载笔记文件 <span class="subst">&#123;args.notes&#125;</span>：<span class="subst">&#123;exc&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">    api_key = os.environ.get(<span class="string">&quot;OPENAI_API_KEY&quot;</span>, <span class="string">&quot;&quot;</span>).strip() <span class="keyword">if</span> args.live <span class="keyword">else</span> <span class="string">&quot;&quot;</span></span><br><span class="line">    <span class="keyword">if</span> args.live <span class="keyword">and</span> <span class="keyword">not</span> api_key:</span><br><span class="line">        parser.error(<span class="string">&quot;请先在当前终端设置 OPENAI_API_KEY&quot;</span>)</span><br><span class="line"></span><br><span class="line">    topics = &#123;&#125;</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> args.live:</span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            cases = load_cases(CASES_PATH)</span><br><span class="line">        <span class="keyword">except</span> (OSError, ValueError) <span class="keyword">as</span> exc:</span><br><span class="line">            parser.error(<span class="string">f&quot;无法加载离线题目：<span class="subst">&#123;exc&#125;</span>&quot;</span>)</span><br><span class="line">        topics = &#123;<span class="keyword">case</span>[<span class="string">&quot;question&quot;</span>]: <span class="keyword">case</span>[<span class="string">&quot;fixture_topic&quot;</span>] <span class="keyword">for</span> <span class="keyword">case</span> <span class="keyword">in</span> cases&#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">query</span>(<span class="params">question</span>):</span><br><span class="line">        <span class="keyword">if</span> args.live:</span><br><span class="line">            <span class="keyword">return</span> ask.ask(</span><br><span class="line">                question,</span><br><span class="line">                <span class="keyword">lambda</span> payload: ask.request_response(api_key, payload),</span><br><span class="line">                notes_path=notes_path,</span><br><span class="line">            )</span><br><span class="line">        topic = topics.get(question, agent.UNKNOWN_TOPIC)</span><br><span class="line">        <span class="keyword">return</span> ask.ask(question, fixture_responder(topic), notes_path=notes_path)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        server = HTTPServer((HOST, args.port), NotesHandler)</span><br><span class="line">    <span class="keyword">except</span> OSError <span class="keyword">as</span> exc:</span><br><span class="line">        parser.exit(<span class="number">1</span>, <span class="string">f&quot;无法监听本机端口：<span class="subst">&#123;exc&#125;</span>\n&quot;</span>)</span><br><span class="line">    <span class="keyword">with</span> server:</span><br><span class="line">        server.query = query</span><br><span class="line">        mode = <span class="string">&quot;真实模型&quot;</span> <span class="keyword">if</span> args.live <span class="keyword">else</span> <span class="string">&quot;离线模拟&quot;</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;模式：<span class="subst">&#123;mode&#125;</span> | http://<span class="subst">&#123;HOST&#125;</span>:<span class="subst">&#123;server.server_port&#125;</span>/ask&quot;</span>, flush=<span class="literal">True</span>)</span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            server.serve_forever()</span><br><span class="line">        <span class="keyword">except</span> KeyboardInterrupt:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">&quot;\n服务已停止&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure>
+
+<p>显式传入的相对路径以启动命令所在目录为基准。<code>expanduser()</code> 支持以 <code>~</code> 开头的用户目录，<code>absolute()</code> 将路径固定到启动时的位置。服务在监听前试读一次，遇到缺失或无效文件会直接给出错误。查询时会重新读取该路径的文件，保存后的有效笔记从下一次请求起生效。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.absolute">Python 3.11 的 pathlib 文档</a></p>
+<h2 id="4-用同一个问题核对两份资料"><a href="#4-用同一个问题核对两份资料" class="headerlink" title="4. 用同一个问题核对两份资料"></a>4. 用同一个问题核对两份资料</h2><p>创建两份练习资料，都用现有题库里的 <code>test-coverage</code> 作为主题键：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">mkdir</span> -p demo-notes</span><br><span class="line"><span class="built_in">cat</span> &gt; demo-notes/project-a.json &lt;&lt;<span class="string">&#x27;JSON&#x27;</span></span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;test-coverage&quot;</span>: <span class="string">&quot;项目 A 在项目根目录执行 coverage run -m unittest discover -s tests。&quot;</span></span><br><span class="line">&#125;</span><br><span class="line">JSON</span><br><span class="line"><span class="built_in">cat</span> &gt; demo-notes/project-b.json &lt;&lt;<span class="string">&#x27;JSON&#x27;</span></span><br><span class="line">&#123;</span><br><span class="line">  <span class="string">&quot;test-coverage&quot;</span>: <span class="string">&quot;项目 B 的覆盖率报告位于 reports/coverage/index.html。&quot;</span></span><br><span class="line">&#125;</span><br><span class="line">JSON</span><br></pre></td></tr></table></figure>
+
+<p>在第一个终端启动项目 A 的服务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 serve_notes.py --port 8765 --notes demo-notes/project-a.json</span><br></pre></td></tr></table></figure>
+
+<p>在第二个终端启动项目 B 的服务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 serve_notes.py --port 8766 --notes demo-notes/project-b.json</span><br></pre></td></tr></table></figure>
+
+<p>在第三个终端向两个端口发送同一句问题：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">for</span> port <span class="keyword">in</span> 8765 8766; <span class="keyword">do</span></span><br><span class="line">  curl --fail-with-body -sS <span class="string">&quot;http://127.0.0.1:<span class="variable">$port</span>/ask&quot;</span> \</span><br><span class="line">    -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">    --data-binary <span class="string">&#x27;&#123;&quot;question&quot;:&quot;怎么检查单元测试的覆盖率？&quot;&#125;&#x27;</span></span><br><span class="line">  <span class="built_in">printf</span> <span class="string">&#x27;\n&#x27;</span></span><br><span class="line"><span class="keyword">done</span></span><br></pre></td></tr></table></figure>
+
+<p>第一个响应应给出项目 A 的命令，来源为 <code>project-a.json#test-coverage</code>。第二个应给出项目 B 的报告位置，来源为 <code>project-b.json#test-coverage</code>。这两个输出是笔记文本，练习过程只查询资料。</p>
+<p>在前两个终端分别按 <code>Ctrl+C</code> 停止服务。再试一个缺失的文件，并跑完整回归：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">python3 serve_notes.py --notes demo-notes/missing.json</span><br><span class="line"><span class="built_in">echo</span> <span class="string">&quot;$?&quot;</span></span><br><span class="line">python3 -m unittest discover -q</span><br></pre></td></tr></table></figure>
+
+<p>在练习目录中缺少该文件时，启动命令应输出 <code>无法加载笔记文件</code> 并退出 <code>2</code>。回归测试应显示 <code>Ran 26 tests</code> 和 <code>OK</code>。本文实测的是本机离线模式。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>提示找不到笔记文件。</strong> 用 <code>pwd</code> 确认启动目录，再用 <code>ls demo-notes</code> 核对文件名。也可以直接在 <code>--notes</code> 后填绝对路径。</li>
+<li><strong>两个请求都得到同一个项目的内容。</strong> 核对两个进程的启动命令和 curl 使用的端口。响应的 <code>source</code> 字段能直接看到文件名。</li>
+<li><strong>文件有效，但查询返回未收录。</strong> 离线模式按第八篇题库里的原句匹配。用本节示例中的问法，并确认资料中有题库使用的主题键。</li>
+</ul>
+<p>下一篇会把程序和示例资料打包成可以复制的运行目录，并在新目录里启动服务、重跑冒烟测试。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%A3%80%E6%9F%A5%E5%BD%93%E5%89%8D%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 检查当前项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E6%8A%8A%E6%96%87%E4%BB%B6%E8%B7%AF%E5%BE%84%E4%BC%A0%E7%BB%99%E6%9F%A5%E8%AF%A2%E9%80%BB%E8%BE%91"><span class="toc-number">2.</span> <span class="toc-text">2. 把文件路径传给查询逻辑</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E6%B7%BB%E5%8A%A0%E6%9C%8D%E5%8A%A1%E5%90%AF%E5%8A%A8%E5%8F%82%E6%95%B0"><span class="toc-number">3.</span> <span class="toc-text">3. 添加服务启动参数</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E7%94%A8%E5%90%8C%E4%B8%80%E4%B8%AA%E9%97%AE%E9%A2%98%E6%A0%B8%E5%AF%B9%E4%B8%A4%E4%BB%BD%E8%B5%84%E6%96%99"><span class="toc-number">4.</span> <span class="toc-text">4. 用同一个问题核对两份资料</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&text=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&is_video=false&description=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件&body=Check out this article: https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&title=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&name=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件&description=&lt;p&gt;第十篇用冒烟测试确认了 &lt;code&gt;POST /ask&lt;/code&gt; 的返回格式。今天让同一份代码读取不同的项目资料。启动时指定 &lt;code&gt;--notes&lt;/code&gt;，然后向两个进程发送同一个问题，核对它们是否各自使用了选中的文件。&lt;a href=&#34;/2026/12/13/ai-agent-10-http-smoke-test/&#34;&gt;第十篇的 HTTP 冒烟测试&lt;/a&gt;&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/14/ai-agent-11-configurable-notes/&t=从 0 到 1 落地 AI Agent（十一）：启动时选择笔记文件"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
