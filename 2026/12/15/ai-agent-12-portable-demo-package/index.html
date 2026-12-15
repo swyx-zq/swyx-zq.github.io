@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="将资料助手、示例数据和 HTTP 冒烟测试打成 ZIP，解压到新目录后重新启动和验收。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="将资料助手、示例数据和 HTTP 冒烟测试打成 ZIP，解压到新目录后重新启动和验收。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-15T12:56:00.000Z">
+<meta property="article:modified_time" content="2026-12-15T12:58:39.472Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/14/ai-agent-11-configurable-notes/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&text=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&is_video=false&description=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例&body=Check out this article: https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&name=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例&description=&lt;p&gt;前十一篇已经能从命令行和本机 HTTP 接口查询笔记。今天把这些代码与示例资料打成一个 ZIP，解压到新目录后重跑测试。这样就能检查交付包是否带齐了运行所需文件，也能把一份可演示的资料助手交给别人复现。&lt;a href=&#34;/2026/12/14/ai-agent-11-configurable-notes/&#34;&gt;第十一篇的笔记路径配置&lt;/a&gt;&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&t=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%A3%80%E6%9F%A5%E6%89%93%E5%8C%85%E5%89%8D%E7%9A%84%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 检查打包前的项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%94%9F%E6%88%90-ZIP"><span class="toc-number">2.</span> <span class="toc-text">2. 生成 ZIP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%A7%A3%E5%8E%8B%E5%88%B0%E6%96%B0%E4%BD%8D%E7%BD%AE%E5%81%9A%E9%AA%8C%E6%94%B6"><span class="toc-number">3.</span> <span class="toc-text">3. 解压到新位置做验收</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%BB%8E%E4%BA%A4%E4%BB%98%E7%9B%AE%E5%BD%95%E5%90%AF%E5%8A%A8%E4%B8%80%E6%AC%A1"><span class="toc-number">4.</span> <span class="toc-text">4. 从交付目录启动一次</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-15T12:56:00.000Z" class="dt-published" itemprop="datePublished">2026-12-15</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>前十一篇已经能从命令行和本机 HTTP 接口查询笔记。今天把这些代码与示例资料打成一个 ZIP，解压到新目录后重跑测试。这样就能检查交付包是否带齐了运行所需文件，也能把一份可演示的资料助手交给别人复现。<a href="/2026/12/14/ai-agent-11-configurable-notes/">第十一篇的笔记路径配置</a></p>
+<span id="more"></span>
+
+<h2 id="1-检查打包前的项目"><a href="#1-检查打包前的项目" class="headerlink" title="1. 检查打包前的项目"></a>1. 检查打包前的项目</h2><p>进入 <code>notes-agent</code> 项目目录。本文在 macOS、Bash、Python 3.11.16 和 curl 8.7.1 上实测。冒烟测试需要能监听本机回环端口。默认模式使用离线示例，运行包只依赖 Python 标准库。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">python3 --version</span><br><span class="line">python3 -m unittest -q test_http_smoke</span><br></pre></td></tr></table></figure>
+
+<p>先确认三个 HTTP 冒烟测试通过。交付包包含四个运行用的 Python 文件、一个 HTTP 冒烟测试，以及随包生成的示例笔记、五道验收题和启动说明。打包时按文件清单加入程序，数据使用下面脚本里的公开示例。</p>
+<h2 id="2-生成-ZIP"><a href="#2-生成-ZIP" class="headerlink" title="2. 生成 ZIP"></a>2. 生成 ZIP</h2><p>在项目目录创建 <code>package_demo.py</code>，然后运行它：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br><span class="line">60</span><br><span class="line">61</span><br><span class="line">62</span><br><span class="line">63</span><br><span class="line">64</span><br><span class="line">65</span><br><span class="line">66</span><br><span class="line">67</span><br><span class="line">68</span><br><span class="line">69</span><br><span class="line">70</span><br><span class="line">71</span><br><span class="line">72</span><br><span class="line">73</span><br><span class="line">74</span><br><span class="line">75</span><br><span class="line">76</span><br><span class="line">77</span><br><span class="line">78</span><br><span class="line">79</span><br><span class="line">80</span><br><span class="line">81</span><br><span class="line">82</span><br><span class="line">83</span><br><span class="line">84</span><br><span class="line">85</span><br><span class="line">86</span><br><span class="line">87</span><br><span class="line">88</span><br><span class="line">89</span><br><span class="line">90</span><br><span class="line">91</span><br></pre></td><td class="code"><pre><span class="line"><span class="built_in">cat</span> &gt; package_demo.py &lt;&lt;<span class="string">&#x27;PY&#x27;</span></span><br><span class="line">import json</span><br><span class="line">from pathlib import Path</span><br><span class="line">from tempfile import TemporaryDirectory</span><br><span class="line">from zipfile import ZIP_DEFLATED, ZipFile</span><br><span class="line"></span><br><span class="line"></span><br><span class="line">PROJECT_DIR = Path(__file__).resolve().parent</span><br><span class="line">PACKAGE_NAME = <span class="string">&quot;notes-agent-demo&quot;</span></span><br><span class="line">CODE_FILES = (</span><br><span class="line">    <span class="string">&quot;agent.py&quot;</span>,</span><br><span class="line">    <span class="string">&quot;ask.py&quot;</span>,</span><br><span class="line">    <span class="string">&quot;check_sources.py&quot;</span>,</span><br><span class="line">    <span class="string">&quot;serve_notes.py&quot;</span>,</span><br><span class="line">    <span class="string">&quot;test_http_smoke.py&quot;</span>,</span><br><span class="line">)</span><br><span class="line"></span><br><span class="line">SAMPLE_NOTES = &#123;</span><br><span class="line">    <span class="string">&quot;run-tests&quot;</span>: <span class="string">&quot;在项目根目录执行 python3 -m unittest discover -s tests。&quot;</span>,</span><br><span class="line">    <span class="string">&quot;preview&quot;</span>: <span class="string">&quot;在 docs 目录运行 python3 -m http.server 8000。&quot;</span>,</span><br><span class="line">    <span class="string">&quot;test-coverage&quot;</span>: <span class="string">&quot;先运行 coverage run -m unittest discover -s tests，再运行 coverage report。&quot;</span>,</span><br><span class="line">&#125;</span><br><span class="line">SAMPLE_ROWS = (</span><br><span class="line">    (<span class="string">&quot;run-tests&quot;</span>, <span class="string">&quot;这个仓库怎么跑测试？&quot;</span>, <span class="string">&quot;notes.json#run-tests&quot;</span>, <span class="string">&quot;run-tests&quot;</span>),</span><br><span class="line">    (</span><br><span class="line">        <span class="string">&quot;run-tests-paraphrase&quot;</span>,</span><br><span class="line">        <span class="string">&quot;提交前，怎么执行项目的单元测试？&quot;</span>,</span><br><span class="line">        <span class="string">&quot;notes.json#run-tests&quot;</span>,</span><br><span class="line">        <span class="string">&quot;run-tests&quot;</span>,</span><br><span class="line">    ),</span><br><span class="line">    (<span class="string">&quot;preview&quot;</span>, <span class="string">&quot;怎么在本地打开文档预览？&quot;</span>, <span class="string">&quot;notes.json#preview&quot;</span>, <span class="string">&quot;preview&quot;</span>),</span><br><span class="line">    (</span><br><span class="line">        <span class="string">&quot;test-coverage&quot;</span>,</span><br><span class="line">        <span class="string">&quot;怎么检查单元测试的覆盖率？&quot;</span>,</span><br><span class="line">        <span class="string">&quot;notes.json#test-coverage&quot;</span>,</span><br><span class="line">        <span class="string">&quot;test-coverage&quot;</span>,</span><br><span class="line">    ),</span><br><span class="line">    (<span class="string">&quot;out-of-scope&quot;</span>, <span class="string">&quot;这个仓库的生产环境如何审批上线？&quot;</span>, None, <span class="string">&quot;unknown&quot;</span>),</span><br><span class="line">)</span><br><span class="line">README = <span class="string">&quot;&quot;</span><span class="string">&quot;# 资料助手离线示例</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">使用 Python 3.11。在解压后的 notes-agent-demo 目录运行：</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">    python3 -m unittest -v test_http_smoke</span></span><br><span class="line"><span class="string">    python3 serve_notes.py --port 8767</span></span><br><span class="line"><span class="string"></span></span><br><span class="line"><span class="string">冒烟测试会自行启动一个临时的本机服务。第二条命令在本机 8767 端口</span></span><br><span class="line"><span class="string">启动一个可手动调用的示例。完成后按 Ctrl+C 停止服务。</span></span><br><span class="line"><span class="string">&quot;</span><span class="string">&quot;&quot;</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def json_text(value):</span><br><span class="line">    <span class="built_in">return</span> json.dumps(value, ensure_ascii=False, indent=2) + <span class="string">&quot;\n&quot;</span></span><br><span class="line"></span><br><span class="line"></span><br><span class="line">def main():</span><br><span class="line">    missing = [name <span class="keyword">for</span> name <span class="keyword">in</span> CODE_FILES <span class="keyword">if</span> not (PROJECT_DIR / name).is_file()]</span><br><span class="line">    <span class="keyword">if</span> missing:</span><br><span class="line">        raise SystemExit(<span class="string">&quot;缺少打包文件：&quot;</span> + <span class="string">&quot;, &quot;</span>.<span class="built_in">join</span>(missing))</span><br><span class="line"></span><br><span class="line">    cases = [</span><br><span class="line">        &#123;</span><br><span class="line">            <span class="string">&quot;id&quot;</span>: case_id,</span><br><span class="line">            <span class="string">&quot;question&quot;</span>: question,</span><br><span class="line">            <span class="string">&quot;expected_source&quot;</span>: expected_source,</span><br><span class="line">            <span class="string">&quot;fixture_topic&quot;</span>: fixture_topic,</span><br><span class="line">        &#125;</span><br><span class="line">        <span class="keyword">for</span> case_id, question, expected_source, fixture_topic <span class="keyword">in</span> SAMPLE_ROWS</span><br><span class="line">    ]</span><br><span class="line">    dist = PROJECT_DIR / <span class="string">&quot;dist&quot;</span></span><br><span class="line">    dist.mkdir(exist_ok=True)</span><br><span class="line">    destination = dist / f<span class="string">&quot;&#123;PACKAGE_NAME&#125;.zip&quot;</span></span><br><span class="line"></span><br><span class="line">    with TemporaryDirectory(<span class="built_in">dir</span>=dist) as work:</span><br><span class="line">        pending = Path(work) / destination.name</span><br><span class="line">        with ZipFile(pending, <span class="string">&quot;w&quot;</span>, compression=ZIP_DEFLATED) as archive:</span><br><span class="line">            <span class="keyword">for</span> name <span class="keyword">in</span> CODE_FILES:</span><br><span class="line">                archive.write(PROJECT_DIR / name, arcname=f<span class="string">&quot;&#123;PACKAGE_NAME&#125;/&#123;name&#125;&quot;</span>)</span><br><span class="line">            archive.writestr(f<span class="string">&quot;&#123;PACKAGE_NAME&#125;/notes.json&quot;</span>, json_text(SAMPLE_NOTES))</span><br><span class="line">            archive.writestr(f<span class="string">&quot;&#123;PACKAGE_NAME&#125;/source_cases.json&quot;</span>, json_text(cases))</span><br><span class="line">            archive.writestr(f<span class="string">&quot;&#123;PACKAGE_NAME&#125;/README.md&quot;</span>, README)</span><br><span class="line">        pending.replace(destination)</span><br><span class="line"></span><br><span class="line">    <span class="built_in">print</span>(destination)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br><span class="line">PY</span><br><span class="line"></span><br><span class="line">python3 package_demo.py</span><br></pre></td></tr></table></figure>
+
+<p>终端会打印 <code>dist/notes-agent-demo.zip</code> 的完整路径。脚本先在同一输出目录中写临时文件，压缩完成后再替换原有示例包。这样重复打包时，写入中断也不会留下一个名字正确、内容却不完整的新包。<a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/zipfile.html">Python 3.11 的 zipfile 文档</a> · <a target="_blank" rel="noopener" href="https://docs.python.org/3.11/library/pathlib.html#pathlib.Path.replace">Path.replace 文档</a></p>
+<h2 id="3-解压到新位置做验收"><a href="#3-解压到新位置做验收" class="headerlink" title="3. 解压到新位置做验收"></a>3. 解压到新位置做验收</h2><p>在原项目目录运行以下命令。解压后切换到生成的目录，确认测试能从那里找到程序和示例数据：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">python3 -m zipfile -l dist/notes-agent-demo.zip</span><br><span class="line">verify_dir=<span class="string">&quot;<span class="subst">$(mktemp -d <span class="string">&quot;<span class="variable">$&#123;TMPDIR:-/tmp&#125;</span>/notes-agent-verify.XXXXXX&quot;</span>)</span>&quot;</span></span><br><span class="line">python3 -m zipfile -e dist/notes-agent-demo.zip <span class="string">&quot;<span class="variable">$verify_dir</span>&quot;</span></span><br><span class="line"><span class="built_in">cd</span> <span class="string">&quot;<span class="variable">$verify_dir</span>/notes-agent-demo&quot;</span></span><br><span class="line"><span class="built_in">pwd</span></span><br><span class="line">python3 -m unittest -v test_http_smoke</span><br></pre></td></tr></table></figure>
+
+<p>压缩包清单应显示 <code>notes-agent-demo/</code> 下的八个文件。测试末尾应出现 <code>Ran 3 tests</code> 和 <code>OK</code>。三个用例共发送七个 HTTP 请求，覆盖五道来源验收题、空问题以及错误的媒体类型。</p>
+<h2 id="4-从交付目录启动一次"><a href="#4-从交付目录启动一次" class="headerlink" title="4. 从交付目录启动一次"></a>4. 从交付目录启动一次</h2><p>在刚解压的目录启动服务：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">python3 serve_notes.py --port 8767</span><br></pre></td></tr></table></figure>
+
+<p>另开一个终端发送覆盖率问题：</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br></pre></td><td class="code"><pre><span class="line">curl -sS -i <span class="string">&#x27;http://127.0.0.1:8767/ask&#x27;</span> \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  --data-binary <span class="string">&#x27;&#123;&quot;question&quot;:&quot;怎么检查单元测试的覆盖率？&quot;&#125;&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>预期得到 <code>200 OK</code>。示例答案包含 <code>coverage report</code>，来源是 <code>notes.json#test-coverage</code>。核对后按 <code>Ctrl+C</code> 停止。本文实测了从解压目录运行的离线服务。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong>打包提示缺少文件。</strong> 根据提示回到对应篇章补齐文件。尤其确认第八篇的 <code>check_sources.py</code> 和第十篇的 <code>test_http_smoke.py</code> 已保存。</li>
+<li><strong>测试启动失败或手动端口冲突。</strong> 冒烟测试由系统分配临时端口。手动启动时可以换一个空闲端口，并同步修改 curl 地址。</li>
+<li><strong>解压后的答案和自己项目不同。</strong> 包内使用 <code>SAMPLE_NOTES</code>。若要读取自己的资料，可把绝对路径传给 <code>serve_notes.py --notes</code>，再核对响应里的文件名。</li>
+</ul>
+<p>下一篇把这份交付目录放进容器镜像，在镜像里运行同一组离线 HTTP 冒烟测试。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E6%A3%80%E6%9F%A5%E6%89%93%E5%8C%85%E5%89%8D%E7%9A%84%E9%A1%B9%E7%9B%AE"><span class="toc-number">1.</span> <span class="toc-text">1. 检查打包前的项目</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E7%94%9F%E6%88%90-ZIP"><span class="toc-number">2.</span> <span class="toc-text">2. 生成 ZIP</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E8%A7%A3%E5%8E%8B%E5%88%B0%E6%96%B0%E4%BD%8D%E7%BD%AE%E5%81%9A%E9%AA%8C%E6%94%B6"><span class="toc-number">3.</span> <span class="toc-text">3. 解压到新位置做验收</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%BB%8E%E4%BA%A4%E4%BB%98%E7%9B%AE%E5%BD%95%E5%90%AF%E5%8A%A8%E4%B8%80%E6%AC%A1"><span class="toc-number">4.</span> <span class="toc-text">4. 从交付目录启动一次</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&text=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&is_video=false&description=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例&body=Check out this article: https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&title=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&name=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例&description=&lt;p&gt;前十一篇已经能从命令行和本机 HTTP 接口查询笔记。今天把这些代码与示例资料打成一个 ZIP，解压到新目录后重跑测试。这样就能检查交付包是否带齐了运行所需文件，也能把一份可演示的资料助手交给别人复现。&lt;a href=&#34;/2026/12/14/ai-agent-11-configurable-notes/&#34;&gt;第十一篇的笔记路径配置&lt;/a&gt;&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/15/ai-agent-12-portable-demo-package/&t=从 0 到 1 落地 AI Agent（十二）：打包一份可解压运行的示例"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
