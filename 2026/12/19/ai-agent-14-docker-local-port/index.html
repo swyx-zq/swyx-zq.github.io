@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang=zh>
+<head>
+    <!-- so meta -->
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="HandheldFriendly" content="True">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5" />
+    <meta name="description" content="配置 Docker 本机端口映射，从宿主机调用容器中的资料助手并核对答案和来源。">
+<meta property="og:type" content="article">
+<meta property="og:title" content="从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口">
+<meta property="og:url" content="https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/index.html">
+<meta property="og:site_name" content="十月的博客">
+<meta property="og:description" content="配置 Docker 本机端口映射，从宿主机调用容器中的资料助手并核对答案和来源。">
+<meta property="og:locale" content="zh_CN">
+<meta property="article:published_time" content="2026-12-19T05:25:00.000Z">
+<meta property="article:modified_time" content="2026-12-19T05:27:17.634Z">
+<meta property="article:author" content="Fester Zheng">
+<meta property="article:tag" content="AI Agent">
+<meta property="article:tag" content="Python">
+<meta name="twitter:card" content="summary">
+    
+    
+      
+        
+          <link rel="shortcut icon" href="/images/favicon.ico">
+        
+      
+      
+        
+          <link rel="icon" type="image/png" href="/images/favicon-192x192.png" sizes="192x192">
+        
+      
+      
+        
+          <link rel="apple-touch-icon" sizes="180x180" href="/images/apple-touch-icon.png">
+        
+      
+    
+    <!-- title -->
+    <title>从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口</title>
+    <!-- async scripts -->
+    <!-- Google Analytics -->
+
+
+    <!-- Umami Analytics -->
+
+
+    <!-- styles -->
+    
+<link rel="stylesheet" href="/css/style.css">
+
+    <!-- persian styles -->
+    
+    <!-- rss -->
+    
+    
+	<!-- mathjax -->
+	
+<meta name="generator" content="Hexo 8.1.1"></head>
+
+<body class="max-width mx-auto px3 ltr">
+    
+      <div id="header-post">
+  <a id="menu-icon" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="menu-icon-tablet" href="#" aria-label="目录"><i class="fa-solid fa-bars fa-lg"></i></a>
+  <a id="top-icon-tablet" href="#" aria-label="顶部" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');" style="display:none;"><i class="fa-solid fa-chevron-up fa-lg"></i></a>
+  <span id="menu">
+    <span id="nav">
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </span>
+    <br/>
+    <span id="actions">
+      <ul>
+        
+        
+        <li><a class="icon" aria-label="下一篇" href="/2026/12/16/ai-agent-13-container-smoke-test/"><i class="fa-solid fa-chevron-right" aria-hidden="true" onmouseover="$('#i-next').toggle();" onmouseout="$('#i-next').toggle();"></i></a></li>
+        
+        <li><a class="icon" aria-label="返回顶部" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up" aria-hidden="true" onmouseover="$('#i-top').toggle();" onmouseout="$('#i-top').toggle();"></i></a></li>
+        <li><a class="icon" aria-label="分享文章" href="#"><i class="fa-solid fa-share-alt" aria-hidden="true" onmouseover="$('#i-share').toggle();" onmouseout="$('#i-share').toggle();" onclick="$('#share').toggle();return false;"></i></a></li>
+      </ul>
+      <span id="i-prev" class="info" style="display:none;">上一篇</span>
+      <span id="i-next" class="info" style="display:none;">下一篇</span>
+      <span id="i-top" class="info" style="display:none;">返回顶部</span>
+      <span id="i-share" class="info" style="display:none;">分享文章</span>
+    </span>
+    <br/>
+    <div id="share" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/"><i class="fab fa-facebook " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&text=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-twitter " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-linkedin " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&is_video=false&description=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-pinterest " aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口&body=Check out this article: https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/"><i class="fa-solid fa-envelope " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-get-pocket " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-reddit " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-stumbleupon " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-digg " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&name=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口&description=&lt;p&gt;第十三篇在容器内部通过了 HTTP 冒烟测试。今天让宿主机上的 curl 直接调用同一个接口。容器服务监听 &lt;code&gt;8765&lt;/code&gt;，Docker 把宿主机的 &lt;code&gt;127.0.0.1:8767&lt;/code&gt; 转发给它，应用用宿主机地址校验请求的 &lt;code&gt;Host&lt;/code&gt;。&lt;a href=&#34;/2026/12/16/ai-agent-13-container-smoke-test/&#34;&gt;第十三篇的镜像构建步骤&lt;/a&gt;&lt;/p&gt;"><i class="fab fa-tumblr " aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&t=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-hacker-news " aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+    
+    
+      <div id="toc">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E4%B8%8A%E4%B8%80%E8%8A%82%E7%9A%84%E6%9E%84%E5%BB%BA%E7%9B%AE%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">1. 准备上一节的构建目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E8%AE%A9%E7%9B%91%E5%90%AC%E5%9C%B0%E5%9D%80%E5%92%8C%E8%AF%B7%E6%B1%82%E5%9C%B0%E5%9D%80%E5%90%84%E8%87%AA%E5%8F%AF%E9%85%8D"><span class="toc-number">2.</span> <span class="toc-text">2. 让监听地址和请求地址各自可配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%87%8D%E6%96%B0%E6%9E%84%E5%BB%BA%E5%B9%B6%E5%8F%91%E5%B8%83%E6%9C%AC%E6%9C%BA%E7%AB%AF%E5%8F%A3"><span class="toc-number">3.</span> <span class="toc-text">3. 重新构建并发布本机端口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%BB%8E%E5%AE%BF%E4%B8%BB%E6%9C%BA%E9%AA%8C%E8%AF%81"><span class="toc-number">4.</span> <span class="toc-text">4. 从宿主机验证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+  </span>
+</div>
+
+    
+    <div class="content index py4 ">
+        
+        <article class="post h-entry" itemscope itemtype="http://schema.org/BlogPosting">
+  <header>
+    
+    <h1 class="posttitle p-name" itemprop="name headline">
+        从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口
+    </h1>
+
+
+
+    <div class="meta">
+      <span class="author p-author h-card" itemprop="author" itemscope itemtype="http://schema.org/Person">
+        <span class="p-name" itemprop="name">Fester Zheng</span>
+      </span>
+      
+    <div class="postdate">
+      
+        <time datetime="2026-12-19T05:25:00.000Z" class="dt-published" itemprop="datePublished">2026-12-19</time>
+        
+      
+    </div>
+
+
+      
+    <div class="article-category">
+        <i class="fa-solid fa-archive"></i>
+        <a class="category-link" href="/categories/AI-Agent-%E5%AE%9E%E6%88%98/">AI Agent 实战</a>
+    </div>
+
+
+      
+    <div class="article-tag">
+        <i class="fa-solid fa-tag"></i>
+        <a class="p-category" href="/tags/AI-Agent/" rel="tag">AI Agent</a>, <a class="p-category" href="/tags/Python/" rel="tag">Python</a>
+    </div>
+
+
+    </div>
+  </header>
+  
+
+  <div class="content e-content" itemprop="articleBody">
+    <p>第十三篇在容器内部通过了 HTTP 冒烟测试。今天让宿主机上的 curl 直接调用同一个接口。容器服务监听 <code>8765</code>，Docker 把宿主机的 <code>127.0.0.1:8767</code> 转发给它，应用用宿主机地址校验请求的 <code>Host</code>。<a href="/2026/12/16/ai-agent-13-container-smoke-test/">第十三篇的镜像构建步骤</a></p>
+<span id="more"></span>
+
+<h2 id="1-准备上一节的构建目录"><a href="#1-准备上一节的构建目录" class="headerlink" title="1. 准备上一节的构建目录"></a>1. 准备上一节的构建目录</h2><p>在第十三篇解压的 <code>notes-agent-demo</code> 目录操作。这里应有 <code>Dockerfile</code>、<code>serve_notes.py</code> 和离线示例资料。使用 Docker Engine 28 或以上版本、Bash 和 curl。Docker 文档记录了更早版本的本机端口发布行为差异。<a target="_blank" rel="noopener" href="https://docs.docker.com/engine/network/port-publishing/">Docker 的端口发布文档</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">docker version</span><br><span class="line"><span class="built_in">ls</span> Dockerfile serve_notes.py test_http_smoke.py notes.json source_cases.json</span><br></pre></td></tr></table></figure>
+
+<p>以下请求使用默认离线模式，无需 API Key。</p>
+<h2 id="2-让监听地址和请求地址各自可配"><a href="#2-让监听地址和请求地址各自可配" class="headerlink" title="2. 让监听地址和请求地址各自可配"></a>2. 让监听地址和请求地址各自可配</h2><p>打开 <code>serve_notes.py</code>。在 <code>NotesHandler.do_POST()</code> 中，将 <code>host = f&quot;{HOST}:{self.server.server_port}&quot;</code> 替换为 <code>host = self.server.expected_host</code>，沿用该行缩进。保留紧随其后的 <code>Host</code> 和 <code>Origin</code> 检查。</p>
+<p>从 <code>def main():</code> 开始替换到文件末尾：</p>
+<figure class="highlight python"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br><span class="line">10</span><br><span class="line">11</span><br><span class="line">12</span><br><span class="line">13</span><br><span class="line">14</span><br><span class="line">15</span><br><span class="line">16</span><br><span class="line">17</span><br><span class="line">18</span><br><span class="line">19</span><br><span class="line">20</span><br><span class="line">21</span><br><span class="line">22</span><br><span class="line">23</span><br><span class="line">24</span><br><span class="line">25</span><br><span class="line">26</span><br><span class="line">27</span><br><span class="line">28</span><br><span class="line">29</span><br><span class="line">30</span><br><span class="line">31</span><br><span class="line">32</span><br><span class="line">33</span><br><span class="line">34</span><br><span class="line">35</span><br><span class="line">36</span><br><span class="line">37</span><br><span class="line">38</span><br><span class="line">39</span><br><span class="line">40</span><br><span class="line">41</span><br><span class="line">42</span><br><span class="line">43</span><br><span class="line">44</span><br><span class="line">45</span><br><span class="line">46</span><br><span class="line">47</span><br><span class="line">48</span><br><span class="line">49</span><br><span class="line">50</span><br><span class="line">51</span><br><span class="line">52</span><br><span class="line">53</span><br><span class="line">54</span><br><span class="line">55</span><br><span class="line">56</span><br><span class="line">57</span><br><span class="line">58</span><br><span class="line">59</span><br></pre></td><td class="code"><pre><span class="line"><span class="keyword">def</span> <span class="title function_">main</span>():</span><br><span class="line">    parser = argparse.ArgumentParser(description=<span class="string">&quot;启动资料助手 HTTP 接口&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--port&quot;</span>, <span class="built_in">type</span>=<span class="built_in">int</span>, default=<span class="number">8765</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--bind&quot;</span>, choices=(HOST, <span class="string">&quot;0.0.0.0&quot;</span>), default=HOST)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--client-port&quot;</span>, <span class="built_in">type</span>=<span class="built_in">int</span>, <span class="built_in">help</span>=<span class="string">&quot;客户端地址中的端口&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--notes&quot;</span>, <span class="built_in">type</span>=Path, default=agent.NOTES_PATH, <span class="built_in">help</span>=<span class="string">&quot;笔记 JSON 的路径&quot;</span>)</span><br><span class="line">    parser.add_argument(<span class="string">&quot;--live&quot;</span>, action=<span class="string">&quot;store_true&quot;</span>, <span class="built_in">help</span>=<span class="string">&quot;调用真实模型，可能产生 API 费用&quot;</span>)</span><br><span class="line">    args = parser.parse_args()</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> <span class="number">0</span> &lt;= args.port &lt;= <span class="number">65535</span>:</span><br><span class="line">        parser.error(<span class="string">&quot;--port 须在 0 到 65535 之间&quot;</span>)</span><br><span class="line">    <span class="keyword">if</span> args.client_port <span class="keyword">is</span> <span class="keyword">not</span> <span class="literal">None</span> <span class="keyword">and</span> <span class="keyword">not</span> <span class="number">1</span> &lt;= args.client_port &lt;= <span class="number">65535</span>:</span><br><span class="line">        parser.error(<span class="string">&quot;--client-port 须在 1 到 65535 之间&quot;</span>)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        notes_path = args.notes.expanduser().absolute()</span><br><span class="line">        agent.load_notes(notes_path)</span><br><span class="line">    <span class="keyword">except</span> (OSError, ValueError, RuntimeError) <span class="keyword">as</span> exc:</span><br><span class="line">        parser.error(<span class="string">f&quot;无法加载笔记文件 <span class="subst">&#123;args.notes&#125;</span>：<span class="subst">&#123;exc&#125;</span>&quot;</span>)</span><br><span class="line"></span><br><span class="line">    api_key = os.environ.get(<span class="string">&quot;OPENAI_API_KEY&quot;</span>, <span class="string">&quot;&quot;</span>).strip() <span class="keyword">if</span> args.live <span class="keyword">else</span> <span class="string">&quot;&quot;</span></span><br><span class="line">    <span class="keyword">if</span> args.live <span class="keyword">and</span> <span class="keyword">not</span> api_key:</span><br><span class="line">        parser.error(<span class="string">&quot;请先在当前终端设置 OPENAI_API_KEY&quot;</span>)</span><br><span class="line"></span><br><span class="line">    topics = &#123;&#125;</span><br><span class="line">    <span class="keyword">if</span> <span class="keyword">not</span> args.live:</span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            cases = load_cases(CASES_PATH)</span><br><span class="line">        <span class="keyword">except</span> (OSError, ValueError) <span class="keyword">as</span> exc:</span><br><span class="line">            parser.error(<span class="string">f&quot;无法加载离线题目：<span class="subst">&#123;exc&#125;</span>&quot;</span>)</span><br><span class="line">        topics = &#123;<span class="keyword">case</span>[<span class="string">&quot;question&quot;</span>]: <span class="keyword">case</span>[<span class="string">&quot;fixture_topic&quot;</span>] <span class="keyword">for</span> <span class="keyword">case</span> <span class="keyword">in</span> cases&#125;</span><br><span class="line"></span><br><span class="line">    <span class="keyword">def</span> <span class="title function_">query</span>(<span class="params">question</span>):</span><br><span class="line">        <span class="keyword">if</span> args.live:</span><br><span class="line">            <span class="keyword">return</span> ask.ask(</span><br><span class="line">                question,</span><br><span class="line">                <span class="keyword">lambda</span> payload: ask.request_response(api_key, payload),</span><br><span class="line">                notes_path=notes_path,</span><br><span class="line">            )</span><br><span class="line">        topic = topics.get(question, agent.UNKNOWN_TOPIC)</span><br><span class="line">        <span class="keyword">return</span> ask.ask(question, fixture_responder(topic), notes_path=notes_path)</span><br><span class="line"></span><br><span class="line">    <span class="keyword">try</span>:</span><br><span class="line">        server = HTTPServer((args.bind, args.port), NotesHandler)</span><br><span class="line">    <span class="keyword">except</span> OSError <span class="keyword">as</span> exc:</span><br><span class="line">        parser.exit(<span class="number">1</span>, <span class="string">f&quot;无法监听端口：<span class="subst">&#123;exc&#125;</span>\n&quot;</span>)</span><br><span class="line">    <span class="keyword">with</span> server:</span><br><span class="line">        client_port = server.server_port <span class="keyword">if</span> args.client_port <span class="keyword">is</span> <span class="literal">None</span> <span class="keyword">else</span> args.client_port</span><br><span class="line">        server.expected_host = <span class="string">f&quot;<span class="subst">&#123;HOST&#125;</span>:<span class="subst">&#123;client_port&#125;</span>&quot;</span></span><br><span class="line">        server.query = query</span><br><span class="line">        mode = <span class="string">&quot;真实模型&quot;</span> <span class="keyword">if</span> args.live <span class="keyword">else</span> <span class="string">&quot;离线模拟&quot;</span></span><br><span class="line">        <span class="built_in">print</span>(<span class="string">f&quot;模式：<span class="subst">&#123;mode&#125;</span> | http://<span class="subst">&#123;args.bind&#125;</span>:<span class="subst">&#123;server.server_port&#125;</span>/ask&quot;</span>, flush=<span class="literal">True</span>)</span><br><span class="line">        <span class="keyword">try</span>:</span><br><span class="line">            server.serve_forever()</span><br><span class="line">        <span class="keyword">except</span> KeyboardInterrupt:</span><br><span class="line">            <span class="built_in">print</span>(<span class="string">&quot;\n服务已停止&quot;</span>)</span><br><span class="line"></span><br><span class="line"></span><br><span class="line"><span class="keyword">if</span> __name__ == <span class="string">&quot;__main__&quot;</span>:</span><br><span class="line">    main()</span><br></pre></td></tr></table></figure>
+
+<p><code>--bind 0.0.0.0</code> 让容器内的服务接收转发来的连接。<code>--client-port 8767</code> 告诉应用，客户端访问的是 <code>127.0.0.1:8767</code>。省略两个参数时，默认仍在回环地址监听，并按服务实际端口校验 <code>Host</code>，所以第十三篇使用临时端口的测试仍能运行。</p>
+<h2 id="3-重新构建并发布本机端口"><a href="#3-重新构建并发布本机端口" class="headerlink" title="3. 重新构建并发布本机端口"></a>3. 重新构建并发布本机端口</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br></pre></td><td class="code"><pre><span class="line">docker build -t notes-agent-demo:step14 .</span><br><span class="line">docker run --<span class="built_in">rm</span> --network none notes-agent-demo:step14</span><br></pre></td></tr></table></figure>
+
+<p>先确认三个容器内冒烟测试通过。然后用镜像启动 HTTP 服务。镜像名后面的命令会覆盖 Dockerfile 里的测试命令。<a target="_blank" rel="noopener" href="https://docs.docker.com/reference/cli/docker/container/run/">docker run 命令参考</a></p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br></pre></td><td class="code"><pre><span class="line">docker run --<span class="built_in">rm</span> -d --name notes-agent-local \</span><br><span class="line">  -p 127.0.0.1:8767:8765 \</span><br><span class="line">  notes-agent-demo:step14 \</span><br><span class="line">  python serve_notes.py --<span class="built_in">bind</span> 0.0.0.0 --port 8765 --client-port 8767</span><br><span class="line">docker port notes-agent-local 8765/tcp</span><br><span class="line">docker logs notes-agent-local</span><br></pre></td></tr></table></figure>
+
+<p><code>docker port</code> 应显示 <code>127.0.0.1:8767</code>，这是宿主机上的发布地址。日志出现 <code>模式：离线模拟</code> 后即可查询。</p>
+<h2 id="4-从宿主机验证"><a href="#4-从宿主机验证" class="headerlink" title="4. 从宿主机验证"></a>4. 从宿主机验证</h2><figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br><span class="line">2</span><br><span class="line">3</span><br><span class="line">4</span><br><span class="line">5</span><br><span class="line">6</span><br><span class="line">7</span><br><span class="line">8</span><br><span class="line">9</span><br></pre></td><td class="code"><pre><span class="line">curl -sS -i <span class="string">&#x27;http://127.0.0.1:8767/ask&#x27;</span> \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  --data-binary <span class="string">&#x27;&#123;&quot;question&quot;:&quot;怎么检查单元测试的覆盖率？&quot;&#125;&#x27;</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;\n&#x27;</span></span><br><span class="line">curl -sS -i <span class="string">&#x27;http://127.0.0.1:8767/ask&#x27;</span> \</span><br><span class="line">  -H <span class="string">&#x27;Content-Type: application/json&#x27;</span> \</span><br><span class="line">  -H <span class="string">&#x27;Host: 127.0.0.1:8765&#x27;</span> \</span><br><span class="line">  --data-binary <span class="string">&#x27;&#123;&quot;question&quot;:&quot;怎么检查单元测试的覆盖率？&quot;&#125;&#x27;</span></span><br><span class="line"><span class="built_in">printf</span> <span class="string">&#x27;\n&#x27;</span></span><br></pre></td></tr></table></figure>
+
+<p>第一条应返回 <code>200 OK</code>，答案包含 <code>coverage report</code>，来源为 <code>notes.json#test-coverage</code>。第二条故意把请求头改成容器端口，应返回 <code>403 Forbidden</code>。两条请求都通过宿主机的 <code>8767</code> 端口发送。</p>
+<figure class="highlight bash"><table><tr><td class="gutter"><pre><span class="line">1</span><br></pre></td><td class="code"><pre><span class="line">docker stop --signal SIGINT notes-agent-local</span><br></pre></td></tr></table></figure>
+
+<p>本次在 Docker Desktop 的 <code>linux/arm64</code> 环境实测。Docker Engine 为 29.4.3，容器内 Python 为 3.11.18。三个容器内冒烟测试通过，宿主机的两条请求分别收到 <code>200</code> 和 <code>403</code>。</p>
+<h2 id="常见问题"><a href="#常见问题" class="headerlink" title="常见问题"></a>常见问题</h2><ul>
+<li><strong><code>docker run</code> 提示端口占用。</strong> 换一个空闲的宿主机端口，并同时改 <code>-p</code> 左侧端口、<code>--client-port</code> 和 curl 的 URL。容器端口可以继续用 <code>8765</code>。</li>
+<li><strong>请求返回 <code>403</code>。</strong> 使用示例中的 <code>127.0.0.1</code> 和已发布端口。普通查询由 curl 自己生成 <code>Host</code>，第二条验证命令才显式覆盖它。</li>
+<li><strong><code>docker port</code> 有结果，curl 仍连不上。</strong> 查看 <code>docker logs notes-agent-local</code>，确认程序成功监听。容器启动参数应包含 <code>--bind 0.0.0.0</code>。</li>
+</ul>
+<p>下一篇会把镜像、启动参数和本机端口写入一份 Compose 配置，用固定命令启动和停止这个示例。</p>
+
+  </div>
+</article>
+
+
+
+        
+          <div id="footer-post-container">
+  <div id="footer-post">
+
+    <div id="nav-footer" style="display: none">
+      <ul>
+        
+          <li><a href="/">首页</a></li>
+        
+          <li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li>
+        
+      </ul>
+    </div>
+
+    
+    
+      <div id="toc-footer" style="display: none">
+        <ol class="toc"><li class="toc-item toc-level-2"><a class="toc-link" href="#1-%E5%87%86%E5%A4%87%E4%B8%8A%E4%B8%80%E8%8A%82%E7%9A%84%E6%9E%84%E5%BB%BA%E7%9B%AE%E5%BD%95"><span class="toc-number">1.</span> <span class="toc-text">1. 准备上一节的构建目录</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#2-%E8%AE%A9%E7%9B%91%E5%90%AC%E5%9C%B0%E5%9D%80%E5%92%8C%E8%AF%B7%E6%B1%82%E5%9C%B0%E5%9D%80%E5%90%84%E8%87%AA%E5%8F%AF%E9%85%8D"><span class="toc-number">2.</span> <span class="toc-text">2. 让监听地址和请求地址各自可配</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#3-%E9%87%8D%E6%96%B0%E6%9E%84%E5%BB%BA%E5%B9%B6%E5%8F%91%E5%B8%83%E6%9C%AC%E6%9C%BA%E7%AB%AF%E5%8F%A3"><span class="toc-number">3.</span> <span class="toc-text">3. 重新构建并发布本机端口</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#4-%E4%BB%8E%E5%AE%BF%E4%B8%BB%E6%9C%BA%E9%AA%8C%E8%AF%81"><span class="toc-number">4.</span> <span class="toc-text">4. 从宿主机验证</span></a></li><li class="toc-item toc-level-2"><a class="toc-link" href="#%E5%B8%B8%E8%A7%81%E9%97%AE%E9%A2%98"><span class="toc-number">5.</span> <span class="toc-text">常见问题</span></a></li></ol>
+      </div>
+    
+
+    <div id="share-footer" style="display: none">
+      <ul>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.facebook.com/sharer.php?u=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/"><i class="fab fa-facebook fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://twitter.com/share?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&text=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-twitter fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.linkedin.com/shareArticle?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-linkedin fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://pinterest.com/pin/create/bookmarklet/?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&is_video=false&description=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-pinterest fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" href="mailto:?subject=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口&body=Check out this article: https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/"><i class="fa-solid fa-envelope fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://getpocket.com/save?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-get-pocket fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://reddit.com/submit?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-reddit fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.stumbleupon.com/submit?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-stumbleupon fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://digg.com/submit?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&title=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-digg fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="http://www.tumblr.com/share/link?url=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&name=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口&description=&lt;p&gt;第十三篇在容器内部通过了 HTTP 冒烟测试。今天让宿主机上的 curl 直接调用同一个接口。容器服务监听 &lt;code&gt;8765&lt;/code&gt;，Docker 把宿主机的 &lt;code&gt;127.0.0.1:8767&lt;/code&gt; 转发给它，应用用宿主机地址校验请求的 &lt;code&gt;Host&lt;/code&gt;。&lt;a href=&#34;/2026/12/16/ai-agent-13-container-smoke-test/&#34;&gt;第十三篇的镜像构建步骤&lt;/a&gt;&lt;/p&gt;"><i class="fab fa-tumblr fa-lg" aria-hidden="true"></i></a></li>
+  <li><a class="icon" target="_blank" rel="noopener" href="https://news.ycombinator.com/submitlink?u=https://swyx-zq.github.io/2026/12/19/ai-agent-14-docker-local-port/&t=从 0 到 1 落地 AI Agent（十四）：从宿主机调用容器里的查询接口"><i class="fab fa-hacker-news fa-lg" aria-hidden="true"></i></a></li>
+</ul>
+
+    </div>
+
+    <div id="actions-footer">
+        <a id="menu" class="icon" href="#" onclick="$('#nav-footer').toggle();return false;"><i class="fa-solid fa-bars fa-lg" aria-hidden="true"></i> 菜单</a>
+        
+          <a id="toc" class="icon" href="#" onclick="$('#toc-footer').toggle();return false;"><i class="fa-solid fa-list fa-lg" aria-hidden="true"></i> 目录</a>
+        
+        <a id="share" class="icon" href="#" onclick="$('#share-footer').toggle();return false;"><i class="fa-solid fa-share-alt fa-lg" aria-hidden="true"></i> 分享</a>
+        <a id="top" style="display:none" class="icon" href="#" onclick="$('html, body').animate({ scrollTop: 0 }, 'fast');"><i class="fa-solid fa-chevron-up fa-lg" aria-hidden="true"></i> 返回顶部</a>
+    </div>
+
+  </div>
+</div>
+
+        
+        <footer id="footer">
+  <div class="footer-left">
+    Copyright &copy;
+    
+    
+    2016-2026
+    Fester Zheng
+  </div>
+  <div class="footer-right">
+    <nav>
+      <ul>
+        <!--
+       --><li><a href="/">首页</a></li><!--
+     --><!--
+       --><li><a target="_blank" rel="noopener" href="https://github.com/swyx-zq">项目</a></li><!--
+     -->
+      </ul>
+    </nav>
+  </div>
+</footer>
+
+    </div>
+    <!-- styles -->
+
+
+
+  <link rel="preload" as="style" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" onload="this.onload=null;this.rel='stylesheet'"/>
+
+
+    <!-- jquery -->
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery/3.6.0/jquery.min.js" crossorigin="anonymous"></script>
+
+
+
+
+<!-- clipboard -->
+
+  
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/clipboard.js/2.0.7/clipboard.min.js" crossorigin="anonymous"></script>
+  
+  <script type="text/javascript">
+  $(function() {
+    // copy-btn HTML
+    var btn = "<span class=\"btn-copy tooltipped tooltipped-sw\" aria-label=\"复制到粘贴板！\">";
+    btn += '<i class="fa-regular fa-clone"></i>';
+    btn += '</span>';
+    // mount it!
+    $(".highlight table").before(btn);
+    var clip = new ClipboardJS('.btn-copy', {
+      text: function(trigger) {
+        return Array.from(trigger.nextElementSibling.querySelectorAll('.code')).reduce((str,it)=>str+it.innerText+'\n','')
+      }
+    });
+    clip.on('success', function(e) {
+      e.trigger.setAttribute('aria-label', "复制成功！");
+      e.clearSelection();
+    })
+  })
+  </script>
+
+
+<script src="/js/main.js"></script>
+
+<!-- search -->
+
+<!-- Baidu Analytics -->
+
+<!-- Cloudflare Analytics -->
+
+<!-- Disqus Comments -->
+
+<!-- utterances Comments -->
+
+</body>
+</html>
